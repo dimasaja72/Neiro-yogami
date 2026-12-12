@@ -1,0 +1,59 @@
+name: Build recovered NEIRO APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android/recovered/**'
+      - 'android/config/google-services.json'
+      - '.github/workflows/android-apk-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Rebuild APK with Apktool
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download and verify Apktool 2.12.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL \
+            https://github.com/iBotPeaches/Apktool/releases/download/v2.12.1/apktool_2.12.1.jar \
+            -o "$RUNNER_TEMP/apktool.jar"
+          echo '66cf4524a4a45a7f56567d08b2c9b6ec237bcdd78cee69fd4a59c8a0243aeafa  '"$RUNNER_TEMP/apktool.jar" | sha256sum --check
+          java -jar "$RUNNER_TEMP/apktool.jar" --version
+
+      - name: Build unsigned APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/neiro-output"
+          java -jar "$RUNNER_TEMP/apktool.jar" b --force android/recovered \
+            -o "$RUNNER_TEMP/neiro-output/Neiro-recovered-unsigned.apk"
+          unzip -p "$RUNNER_TEMP/neiro-output/Neiro-recovered-unsigned.apk" \
+            res/raw/neiro_home_loading.mp4 > "$RUNNER_TEMP/neiro-output/loading-from-apk.mp4"
+          cmp android/recovered/res/raw/neiro_home_loading.mp4 \
+            "$RUNNER_TEMP/neiro-output/loading-from-apk.mp4"
+          test -s "$RUNNER_TEMP/neiro-output/Neiro-recovered-unsigned.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Neiro-recovered-unsigned-${{ github.sha }}
+          path: ${{ runner.temp }}/neiro-output/Neiro-recovered-unsigned.apk
+          if-no-files-found: error
+          retention-days: 14

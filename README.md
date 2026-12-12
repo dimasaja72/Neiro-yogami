@@ -18,6 +18,8 @@ Video `res/raw/neiro_home_loading.mp4` dari APK sumber berdurasi tepat 9 detik. 
 
 Build ulang dengan Apktool berhasil menghasilkan APK **unsigned** pada lingkungan kerja. APK belum diuji dengan instalasi/perangkat Android. Kunci signing asli tidak tersedia; APK hasil build tidak dapat menggantikan instalasi lama tanpa kunci signing yang sama.
 
+Workflow [GitHub Actions](.github/workflows/android-apk-build.yml) membangun baseline dari source repository dan menyimpan APK unsigned sebagai artifact. Signing tidak dilakukan di workflow agar private key tidak disimpan di GitHub.
+
 ## Backend
 
 Backend menyediakan pertukaran Firebase ID token menjadi sesi API NEIRO. Source tidak berisi Firebase Admin private key atau kredensial database. Backend belum dideploy dan belum diuji terhadap Firebase/PostgreSQL produksi. Sebelum penggunaan produksi, siapkan secrets server, HTTPS, database, migrasi akun lama, serta setelan trusted proxy sesuai provider.
