@@ -14,25 +14,17 @@ Output ini bukan source Android Studio asli. Nama class dan komentar dekompilasi
 
 ## Build ulang
 
-Gunakan Apktool 2.12.x dengan AAPT2 yang cocok dengan OS/arsitektur. Dari root repository:
-
-```bash
-apktool b android/recovered -o build/Neiro-recovered-unsigned.apk
-```
-
-Run GitHub Actions [49019579355](https://github.com/dimasaja72/Neiro-yogami/actions/runs/49019579355) berhasil pada commit `fde0fba747d6380c760e67b7a202faee835d5d67`. APK unsigned dari artifact diperiksa, disejajarkan dengan `zipalign`, lalu ditandatangani lokal menggunakan keystore baru. `apksigner verify` dan `zipalign -c -v 4` lulus. Fingerprint sertifikat SHA-1 adalah `A7:67:37:A3:BB:05:8F:D0:63:59:F4:7A:B3:AE:EA:1D:BF:C5:FD:33`; SHA-256 adalah `89:C3:F2:BB:5F:8E:BC:AC:C4:F6:46:9C:20:B4:68:88:59:17:94:B2:6B:24:ED:A4:DE:FB:C6:39:F0:8B:DA:EE`.
-
-Keystore baru tidak cocok dengan sertifikat versi aplikasi lama. Untuk pemasangan bersih, hapus aplikasi bertanda tangan berbeda terlebih dahulu. APK belum diuji melalui instalasi atau runtime pada perangkat Android.
+Workflow GitHub Actions membangun resource dan Smali melalui Apktool, mengompilasi `auth-src/` dengan Android SDK ke DEX kedua, lalu memasukkannya ke APK. `tools/build-auth-dex.sh` membaca API key client dari `config/google-services.json` saat build; file konfigurasi tersebut bukan Firebase Admin private key.
 
 ### Build melalui GitHub Actions
 
-Di repository, buka **Actions → Build recovered NEIRO APK → Run workflow**. Workflow memakai Apktool 2.12.1 resmi dan mengunggah APK hasil build sebagai artifact selama 14 hari. Build otomatis juga berjalan saat source Apktool atau workflow berubah di `main`.
+Jalankan **Actions → Build NEIRO MUSIC APK → Run workflow** atau push perubahan pada `recovered/`, `auth-src/`, `tools/`, konfigurasi Firebase, maupun workflow ke `main`. Build validasi isi DEX dan package, membandingkan loading video dengan sumber, menandatangani APK untuk instalasi, lalu mengunggah artifact `NEIRO-MUSIC-APK-<commit>` selama 30 hari.
 
-Workflow mengunggah artifact APK unsigned selama 14 hari. Artifact run `49019579355` kemudian ditandatangani lokal; private key dan password tidak disimpan di repository maupun workflow. Build ini hanya mereproduksi baseline APK; belum menambahkan Google Login atau perubahan poster.
+Workflow saat ini membuat keystore sementara tiap run. APK dapat dipasang sebagai instalasi baru, tetapi tidak dapat digunakan untuk meng-update APK dengan sertifikat berbeda. Untuk rilis rutin, ganti signing sementara dengan keystore tetap yang disimpan di GitHub Actions secrets.
 
 ## Status fitur aplikasi
 
-Baseline hasil dekompilasi mempertahankan video loading 9 detik dan kode aplikasi yang terdapat dalam APK. Belum ada modifikasi pada animasi headset, halaman Google Login, poster Titik Temu, atau sistem musik. Integrasi Firebase Android memerlukan source/build project yang dapat diedit dan diuji; baseline Smali belum mencakup perubahan itu.
+Video splash asli berdurasi 9 detik dipertahankan; frame animasinya menampilkan logo NEIRO N. Setelah video selesai, sesi lokal Firebase NEIRO yang tersimpan langsung meneruskan ke home; tanpa sesi, aplikasi menampilkan layar `FirebaseLoginActivity`. Login memilih Google account dan menukar token dengan Firebase Authentication Identity Toolkit REST API; tidak mengubah login YouTube/YouTube Music atau kelas pemutar musik. Sign-in belum diuji di perangkat. Firebase Google provider harus aktif dan project harus memiliki konfigurasi OAuth yang sesuai.
 
 ## Referensi toolchain
 

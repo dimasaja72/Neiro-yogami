@@ -87,6 +87,7 @@
             </intent-filter>
         </activity>
         <activity android:exported="true" android:name="com.auvalys.music.VideoSplashActivity" android:theme="@style/Theme.Auvalys"/>
+        <activity android:exported="false" android:name="com.neiro.music.auth.FirebaseLoginActivity" android:theme="@style/Theme.Auvalys"/>
         <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/auv_icon_plain" android:label="@string/brand_name" android:name="com.auvalys.music.LauncherDefaultPlain" android:roundIcon="@mipmap/auv_icon_plain" android:targetActivity="com.auvalys.music.VideoSplashActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

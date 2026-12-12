@@ -2,11 +2,9 @@
 
 ## Hasil build terbaru
 
-GitHub Actions run [49019579355](https://github.com/dimasaja72/Neiro-yogami/actions/runs/49019579355) selesai dengan sukses pada commit `fde0fba747d6380c760e67b7a202faee835d5d67` di branch `main`. Build menghasilkan artifact APK unsigned di GitHub. Artifact tersebut diunduh dan ditandatangani secara lokal dengan keystore baru. Keystore dan password tidak pernah dimasukkan ke repository atau workflow.
+Run GitHub Actions [49019579355](https://github.com/dimasaja72/Neiro-yogami/actions/runs/49019579355) adalah build baseline historis sebelum perubahan autentikasi. Workflow baru sekarang juga mengompilasi helper login ke DEX kedua, memasukkannya ke APK, memvalidasi aset loading, lalu menandatangani artifact. Run baru perlu diverifikasi setelah commit.
 
-APK signed bernama `Neiro-Music-0.2.5-run-49019579355-signed.apk`. Metadata menunjukkan package `com.neiro.music`, version name `0.2.5`, version code `5`, min SDK `26`, dan target SDK `36`. SHA-256 APK signed adalah `02b5821b7ad61ac4de5b9c2e53e45664213c4ea731150c5d187c5e31052c009d`.
-
-`apksigner verify` mengonfirmasi signature APK v2 dan v3. Pemeriksaan `zipalign -c -v 4` lulus. Sertifikat signing baru memiliki SHA-1 `A7:67:37:A3:BB:05:8F:D0:63:59:F4:7A:B3:AE:EA:1D:BF:C5:FD:33` dan SHA-256 `89:C3:F2:BB:5F:8E:BC:AC:C4:F6:46:9C:20:B4:68:88:59:17:94:B2:6B:24:ED:A4:DE:FB:C6:39:F0:8B:DA:EE`. Karena sertifikat ini berbeda dari versi lama, pemasangan bersih mungkin memerlukan uninstall aplikasi lama terlebih dahulu. APK belum diuji pada perangkat Android.
+Workflow menandatangani APK menggunakan keystore sementara per-run. Ini menghasilkan APK yang dapat dipasang, tetapi bukan signing identity persisten: APK berikutnya tidak dapat memperbarui versi yang dipasang dan sertifikat lama mungkin mengharuskan uninstall. Gunakan keystore rilis tetap yang disimpan aman sebagai GitHub Actions secret sebelum distribusi/update jangka panjang.
 
 ## Basis source Android
 
@@ -22,7 +20,7 @@ Video loading `android/recovered/res/raw/neiro_home_loading.mp4` berdurasi tepat
 
 Backend dipasang dengan Node.js `24.12.0`; `npm ci` dan `npm run check` lulus. Uji HTTP lokal dengan bearer token dan cookie sintetis memastikan Pino meredaksi kedua nilai log sebagai `[REDACTED]`. Ini bukan uji deployment produksi.
 
-Belum ada uji install atau runtime Android. Google Sign-In, Firebase Auth, PostgreSQL produksi, backend HTTPS, dan fitur musik belum diuji. Tidak ada klaim bahwa APK ini adalah rilis final atau bahwa fitur login bekerja.
+Build Android yang baru perlu lulus GitHub Actions sebelum dapat disebut terbangun. Belum ada uji install atau runtime Android. Google Sign-In/Firebase Auth, PostgreSQL produksi, backend HTTPS, dan fitur musik belum diuji di perangkat. Tidak ada klaim bahwa autentikasi bekerja end-to-end sebelum uji perangkat dengan provider Google aktif.
 
 ## Perubahan backend yang sudah dibuat
 
@@ -34,17 +32,17 @@ Backend belum online. Route `/v1/temu` dan `/v1/rooms` hanya memiliki middleware
 
 ## Fitur Android yang belum selesai
 
-APK terbaru masih baseline hasil rekonstruksi. Animasi headset dan branding Auvalys belum dihapus. Halaman tambahan setelah loading belum diganti dengan halaman Google Login. Firebase Sign-In, pemulihan sesi, penanganan pembatalan/kegagalan/offline, dan pembaruan poster Titik Temu belum dibuat. Sistem musik tidak diubah, tetapi belum diuji.
+Perubahan yang dibuat: video 9 detik tetap utuh; splash kini mengecek sesi Firebase NEIRO dan meneruskan ke home bila sesi ada, selain itu membuka login; `FirebaseLoginActivity` meminta pilihan akun Google dan menukar access token ke Firebase Authentication REST API. MainActivity dan bytecode pemutar musik tidak diubah. Logo N sudah menjadi bagian animasi 9 detik dan resource branding yang tersedia di repo; alur splash tidak menggantinya.
 
-APK sumber tidak memuat Firebase Auth atau Google Sign-In SDK yang dapat dipakai langsung. `google-services.json` yang tersedia belum cukup untuk autentikasi nyata. Provider Google perlu diaktifkan di Firebase, OAuth Android perlu dikonfigurasi untuk package ini dengan fingerprint sertifikat yang akan dipakai, lalu alur login dan sesi harus diimplementasikan dan diuji. Login yang diminta adalah autentikasi internal NEIRO, bukan login YouTube Music.
+APK sumber tidak memuat Firebase Auth/Google Sign-In SDK Android maupun project Gradle. Helper Java baru menggunakan Android AccountManager chooser dan Identity Toolkit REST API, lalu dikompilasi sebagai DEX kedua. Hal ini sudah ditambahkan ke workflow, tetapi belum diuji di perangkat. Google provider harus aktif di Firebase Authentication; bila Firebase menolak provider/API key, error ditampilkan pada layar masuk.
 
 ## Persyaratan sebelum aplikasi dapat disebut selesai
 
-- Implementasikan perubahan Android yang diminta tanpa mengubah sistem pemutaran musik.
+- Verifikasi build dan uji pemasangan/alur Google login (pilih akun, batal, offline, provider dinonaktifkan, sesi yang tersimpan) pada perangkat Android.
 - Aktifkan dan konfigurasi Google provider serta OAuth Android di Firebase untuk package `com.neiro.music` dan signing key distribusi.
 - Lengkapi handler Titik Temu/Dengar Bersama dan deploy backend dengan PostgreSQL, Firebase Admin credentials sebagai environment secrets, serta HTTPS.
 - Uji install, alur login, pembatalan, error, sesi, offline, loading, musik, dan poster pada perangkat Android.
-- Pertahankan keystore baru serta passwordnya secara aman. Jangan masukkan keduanya ke GitHub. Update berikutnya hanya dapat dipasang di atas APK bertanda tangan sama; instalasi lama dengan sertifikat berbeda perlu dibersihkan.
+- Ganti penandatangan sementara CI dengan keystore tetap yang dikelola sebagai GitHub Actions secrets sebelum distribusi; jangan commit private key/password. APK rilis pertama mungkin perlu dipasang bersih karena sertifikat berbeda dari versi sebelumnya.
 
 ## Referensi toolchain
 
