@@ -1,0 +1,43 @@
+.class public final synthetic Lox8;
+.super Ljava/lang/Object;
+.source "r8-map-id-d9eaac8385f8ca169624e6f344f56c1d7a59bc450ed8de3f3538fa45513a533f"
+
+# interfaces
+.implements Landroid/webkit/ValueCallback;
+
+
+# instance fields
+.field public final synthetic a:Lis7;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lis7;)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    .line 4
+    iput-object p1, p0, Lox8;->a:Lis7;
+
+    .line 6
+    return-void
+.end method
+
+
+# virtual methods
+.method public final onReceiveValue(Ljava/lang/Object;)V
+    .locals 0
+
+    .line 1
+    check-cast p1, Ljava/lang/Boolean;
+
+    .line 3
+    iget-object p0, p0, Lox8;->a:Lis7;
+
+    .line 5
+    invoke-virtual {p0}, Lis7;->a()Ljava/lang/Object;
+
+    .line 8
+    return-void
+.end method

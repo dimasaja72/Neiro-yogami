@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "887014748929",
+    "project_id": "neiro-yogami02",
+    "storage_bucket": "neiro-yogami02.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:887014748929:android:2cf3a424be2dc2fbe4a100",
+        "android_client_info": {
+          "package_name": "com.neiro.music"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "887014748929-scm9hnr312m1lt3le9uhevl5r67jmsk0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFMgBYEHwZXsACamL3p9L1seP3eOxou6I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "887014748929-scm9hnr312m1lt3le9uhevl5r67jmsk0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="accent">#ff15181b</color>
+    <color name="neiro_icon_background">#ffffffff</color>
+    <color name="window">#fff2f3f8</color>
+</resources>

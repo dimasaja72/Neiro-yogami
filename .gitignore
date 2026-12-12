@@ -1,0 +1,22 @@
+# Server secrets and local environment
+.env
+.env.*
+!.env.example
+service-account*.json
+*-firebase-adminsdk-*.json
+*.pem
+*.key
+
+# Dependencies and generated build outputs
+node_modules/
+build/
+dist/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Local IDE/system files
+.idea/
+.gradle/
+.DS_Store

@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="about_heard_count">
+        <item quantity="other">You played it %1$d times.</item>
+        <item quantity="one">You played it %1$d time.</item>
+    </plurals>
+    <plurals name="about_played_last">
+        <item quantity="other">Played %1$d times, last on %2$s.</item>
+        <item quantity="one">Played once, last on %2$s.</item>
+    </plurals>
+    <plurals name="about_views">
+        <item quantity="other">%1$s views</item>
+        <item quantity="one">%1$s view</item>
+    </plurals>
+    <plurals name="account_auvalys_n_settings">
+        <item quantity="other">%1$d settings</item>
+        <item quantity="one">%1$d setting</item>
+    </plurals>
+    <plurals name="account_merged">
+        <item quantity="other">%1$d plays merged</item>
+        <item quantity="one">%1$d play merged</item>
+    </plurals>
+    <plurals name="account_n_albums">
+        <item quantity="other">%1$d albums</item>
+        <item quantity="one">%1$d album</item>
+    </plurals>
+    <plurals name="account_n_artists">
+        <item quantity="other">%1$d artists</item>
+        <item quantity="one">%1$d artist</item>
+    </plurals>
+    <plurals name="account_n_playlists">
+        <item quantity="other">%1$d playlists</item>
+        <item quantity="one">%1$d playlist</item>
+    </plurals>
+    <plurals name="account_n_podcasts">
+        <item quantity="other">%1$d podcasts</item>
+        <item quantity="one">%1$d podcast</item>
+    </plurals>
+    <plurals name="ah_count">
+        <item quantity="other">%1$d songs</item>
+        <item quantity="one">%1$d song</item>
+    </plurals>
+    <plurals name="artist_n_albums">
+        <item quantity="other">%1$d albums</item>
+        <item quantity="one">%1$d album</item>
+    </plurals>
+    <plurals name="bawa_left">
+        <item quantity="other">%1$d songs left behind</item>
+        <item quantity="one">%1$d song left behind</item>
+    </plurals>
+    <plurals name="bawa_left_count">
+        <item quantity="other">"%1$d more songs didn't come along"</item>
+        <item quantity="one">"%1$d more song didn't come along"</item>
+    </plurals>
+    <plurals name="beranda_station_songs">
+        <item quantity="other">%1$d songs</item>
+        <item quantity="one">%1$d song</item>
+    </plurals>
+    <plurals name="crash_admin_export_partial">
+        <item quantity="other">Only %1$d reports loaded.</item>
+        <item quantity="one">Only %1$d report loaded.</item>
+    </plurals>
+    <plurals name="crash_admin_export_progress">
+        <item quantity="other">%1$d reports</item>
+        <item quantity="one">%1$d report</item>
+    </plurals>
+    <plurals name="crash_admin_times">
+        <item quantity="other">%1$d times</item>
+        <item quantity="one">%1$d time</item>
+    </plurals>
+    <plurals name="diary_pull_added">
+        <item quantity="other">%1$d songs added to your history</item>
+        <item quantity="one">%1$d song added to your history</item>
+    </plurals>
+    <plurals name="downloads_saving_count">
+        <item quantity="other">Saving %1$d songs to the phone</item>
+        <item quantity="one">Saving %1$d song to the phone</item>
+    </plurals>
+    <plurals name="downloads_toast_failed_many">
+        <item quantity="other">"%1$d songs couldn't be downloaded. Tap the song to try again."</item>
+    </plurals>
+    <plurals name="hk_n_minutes">
+        <item quantity="other">%1$s minutes</item>
+        <item quantity="one">%1$s minute</item>
+    </plurals>
+    <plurals name="hk_stats_last_days">
+        <item quantity="other">Last %1$d days</item>
+        <item quantity="one">Last %1$d day</item>
+    </plurals>
+    <plurals name="hm_circle_heard">
+        <item quantity="other">You played %1$d songs</item>
+        <item quantity="one">You played %1$d song</item>
+    </plurals>
+    <plurals name="hm_faces_met">
+        <item quantity="other">Where %d of your songs meet</item>
+        <item quantity="one">Where %d of your songs meet</item>
+    </plurals>
+    <plurals name="hm_resume_left">
+        <item quantity="other">%1$d minutes to go</item>
+        <item quantity="one">%1$d minute to go</item>
+    </plurals>
+    <plurals name="ih_see_all">
+        <item quantity="other">See all %d songs</item>
+        <item quantity="one">See all %d song</item>
+    </plurals>
+    <plurals name="itm_n_yours">
+        <item quantity="other">%1$d of your songs</item>
+        <item quantity="one">%1$d of your songs</item>
+    </plurals>
+    <plurals name="kamu_streak_days">
+        <item quantity="other">%1$s days</item>
+        <item quantity="one">%1$s day</item>
+    </plurals>
+    <plurals name="kamu_times_day">
+        <item quantity="other">%1$d times</item>
+        <item quantity="one">%1$d time</item>
+    </plurals>
+    <plurals name="library_n_episodes">
+        <item quantity="other">%1$d episodes</item>
+        <item quantity="one">%1$d episode</item>
+    </plurals>
+    <plurals name="library_n_songs">
+        <item quantity="other">%1$d songs</item>
+        <item quantity="one">%1$d song</item>
+    </plurals>
+    <plurals name="live_b56_notice_many">
+        <item quantity="other">%1$d new requests</item>
+        <item quantity="one">%1$d new request</item>
+    </plurals>
+    <plurals name="live_b56_waiting">
+        <item quantity="other">%1$d requests waiting</item>
+        <item quantity="one">%1$d request waiting</item>
+    </plurals>
+    <plurals name="live_b57_added_all">
+        <item quantity="other">%1$d songs added to Up next</item>
+        <item quantity="one">%1$d song added to Up next</item>
+    </plurals>
+    <plurals name="live_b57_queue_full">
+        <item quantity="other">Up next is full. %1$d songs at most.</item>
+        <item quantity="one">Up next is full. %1$d song at most.</item>
+    </plurals>
+    <plurals name="live_b57_req_full">
+        <item quantity="other">"You've requested %1$d songs. Wait for the host to pick."</item>
+        <item quantity="one">"You've requested %1$d song. Wait for the host to pick."</item>
+    </plurals>
+    <plurals name="live_b57_req_left">
+        <item quantity="other">%1$d requests left</item>
+        <item quantity="one">%1$d request left</item>
+    </plurals>
+    <plurals name="live_b57_req_wait">
+        <item quantity="other">Request again in %1$d seconds</item>
+        <item quantity="one">Request again in %1$d second</item>
+    </plurals>
+    <plurals name="live_chat_invite_listening">
+        <item quantity="other">%1$d listening</item>
+        <item quantity="one">%1$d listening</item>
+    </plurals>
+    <plurals name="live_chat_new_count">
+        <item quantity="other">%1$d new messages</item>
+        <item quantity="one">%1$d new message</item>
+    </plurals>
+    <plurals name="live_listeners">
+        <item quantity="other">%1$d listeners</item>
+        <item quantity="one">%1$d listener</item>
+    </plurals>
+    <plurals name="live_online">
+        <item quantity="other">%1$d people online</item>
+        <item quantity="one">%1$d person online</item>
+    </plurals>
+    <plurals name="live_queue_count">
+        <item quantity="other">%1$d songs</item>
+        <item quantity="one">%1$d song</item>
+    </plurals>
+    <plurals name="live_report_count">
+        <item quantity="other">%1$d reports</item>
+        <item quantity="one">%1$d report</item>
+    </plurals>
+    <plurals name="lt_time_taps">
+        <item quantity="other">%1$d taps · tap again on this line</item>
+        <item quantity="one">%1$d tap · tap again on this line</item>
+    </plurals>
+    <plurals name="lt_ver_found">
+        <item quantity="other">%1$d lyrics versions</item>
+        <item quantity="one">%1$d lyrics version</item>
+    </plurals>
+    <plurals name="lyv_sel_lines">
+        <item quantity="other">%1$d lines</item>
+        <item quantity="one">%1$d line</item>
+    </plurals>
+    <plurals name="migrate_n_hearts">
+        <item quantity="other">%1$d songs you like</item>
+        <item quantity="one">%1$d song you like</item>
+    </plurals>
+    <plurals name="migrate_n_history">
+        <item quantity="other">%1$d plays from the history</item>
+        <item quantity="one">%1$d play from the history</item>
+    </plurals>
+    <plurals name="migrate_n_library">
+        <item quantity="other">%1$d songs in the library</item>
+        <item quantity="one">%1$d song in the library</item>
+    </plurals>
+    <plurals name="migrate_n_lyrics">
+        <item quantity="other">%1$d songs with lyrics</item>
+        <item quantity="one">%1$d song with lyrics</item>
+    </plurals>
+    <plurals name="migrate_n_playlists">
+        <item quantity="other">%1$d playlists</item>
+        <item quantity="one">%1$d playlist</item>
+    </plurals>
+    <plurals name="migrate_r_albums">
+        <item quantity="other">%1$d albums</item>
+        <item quantity="one">%1$d album</item>
+    </plurals>
+    <plurals name="migrate_r_artists">
+        <item quantity="other">%1$d artists</item>
+        <item quantity="one">%1$d artist</item>
+    </plurals>
+    <plurals name="migrate_r_podcasts">
+        <item quantity="other">%1$d podcasts</item>
+        <item quantity="one">%1$d podcast</item>
+    </plurals>
+    <plurals name="momen_days_line">
+        <item quantity="other">Music on %1$d days</item>
+        <item quantity="one">Music on %1$d day</item>
+    </plurals>
+    <plurals name="momen_found_label">
+        <item quantity="other">new songs</item>
+        <item quantity="one">new song</item>
+    </plurals>
+    <plurals name="momen_l_found">
+        <item quantity="other">Found on %1$s, then played %2$d times</item>
+        <item quantity="one">Found on %1$s, then played %2$d time</item>
+    </plurals>
+    <plurals name="momen_l_loop">
+        <item quantity="other">%1$d times in a row on %2$s</item>
+        <item quantity="one">%1$d time in a row on %2$s</item>
+    </plurals>
+    <plurals name="momen_l_return">
+        <item quantity="other">Played again after %1$d days</item>
+        <item quantity="one">Played again after %1$d day</item>
+    </plurals>
+    <plurals name="nyala_next">
+        <item quantity="other">%2$d days to %1$s</item>
+        <item quantity="one">%2$d day to %1$s</item>
+    </plurals>
+    <plurals name="pages_albums">
+        <item quantity="other">%1$d albums</item>
+        <item quantity="one">%1$d album</item>
+    </plurals>
+    <plurals name="pages_msg_play_next">
+        <item quantity="other">%1$d songs playing next</item>
+        <item quantity="one">%1$d song playing next</item>
+    </plurals>
+    <plurals name="pages_msg_queue">
+        <item quantity="other">%1$d songs added to queue</item>
+        <item quantity="one">%1$d song added to queue</item>
+    </plurals>
+    <plurals name="pages_songs">
+        <item quantity="other">%1$d songs</item>
+        <item quantity="one">%1$d song</item>
+    </plurals>
+    <plurals name="podcasts_episodes">
+        <item quantity="other">%1$d episodes</item>
+        <item quantity="one">%1$d episode</item>
+    </plurals>
+    <plurals name="pola_album_line">
+        <item quantity="other">%1$d different songs</item>
+        <item quantity="one">%1$d different song</item>
+    </plurals>
+    <plurals name="pola_back_line">
+        <item quantity="other">Gone %1$d days, then back</item>
+        <item quantity="one">Gone %1$d day, then back</item>
+    </plurals>
+    <plurals name="pola_days_of">
+        <item quantity="other">%1$d of %2$d days</item>
+        <item quantity="one">%1$d of %2$d days</item>
+    </plurals>
+    <plurals name="pola_more">
+        <item quantity="other">%1$d more</item>
+        <item quantity="one">%1$d more</item>
+    </plurals>
+    <plurals name="pola_times">
+        <item quantity="other">%1$d plays</item>
+        <item quantity="one">%1$d play</item>
+    </plurals>
+    <plurals name="profil_flame_record">
+        <item quantity="other">Record: %1$s days</item>
+        <item quantity="one">Record: %1$s day</item>
+    </plurals>
+    <plurals name="profile_b57_unit_days">
+        <item quantity="other">days</item>
+        <item quantity="one">day</item>
+    </plurals>
+    <plurals name="profile_unit_minutes">
+        <item quantity="other">minutes</item>
+        <item quantity="one">minute</item>
+    </plurals>
+    <plurals name="profile_unit_times">
+        <item quantity="other">times</item>
+        <item quantity="one">time</item>
+    </plurals>
+    <plurals name="qs_heard_n">
+        <item quantity="other">%1$d songs earlier</item>
+        <item quantity="one">%1$d song earlier</item>
+    </plurals>
+    <plurals name="qs_out_n">
+        <item quantity="other">%1$d songs taken out</item>
+        <item quantity="one">%1$d song taken out</item>
+    </plurals>
+    <plurals name="sel_msg_copied_n">
+        <item quantity="other">%1$d songs copied to %2$s</item>
+        <item quantity="one">%1$d song copied to %2$s</item>
+    </plurals>
+    <plurals name="share_pl_skipped">
+        <item quantity="other">"%1$d songs won't be shared"</item>
+        <item quantity="one">"%1$d song won't be shared"</item>
+    </plurals>
+    <plurals name="share_pl_skipped_phone">
+        <item quantity="other">"%1$d songs on this phone won't be included"</item>
+        <item quantity="one">"%1$d song on this phone won't be included"</item>
+    </plurals>
+    <plurals name="spotify_song_count">
+        <item quantity="other">%d songs</item>
+        <item quantity="one">%d song</item>
+    </plurals>
+    <plurals name="sx_active_days">
+        <item quantity="other">%1$d of %2$d days with music</item>
+        <item quantity="one">%1$d of %2$d day with music</item>
+    </plurals>
+    <plurals name="sx_active_hours">
+        <item quantity="other">%1$d hours with music</item>
+        <item quantity="one">%1$d hour with music</item>
+    </plurals>
+    <plurals name="sx_days">
+        <item quantity="other">%1$d days</item>
+        <item quantity="one">%1$d day</item>
+    </plurals>
+    <plurals name="sx_days_music">
+        <item quantity="other">%1$s days with music</item>
+        <item quantity="one">%1$s day with music</item>
+    </plurals>
+    <plurals name="sx_fig_artists">
+        <item quantity="other">artists</item>
+        <item quantity="one">artist</item>
+    </plurals>
+    <plurals name="sx_fig_artists_n">
+        <item quantity="other">%1$s artists</item>
+        <item quantity="one">%1$s artist</item>
+    </plurals>
+    <plurals name="sx_fig_days">
+        <item quantity="other">days with music</item>
+        <item quantity="one">day with music</item>
+    </plurals>
+    <plurals name="sx_fig_new">
+        <item quantity="other">new songs</item>
+        <item quantity="one">new song</item>
+    </plurals>
+    <plurals name="sx_fig_songs">
+        <item quantity="other">songs</item>
+        <item quantity="one">song</item>
+    </plurals>
+    <plurals name="sx_fig_songs_n">
+        <item quantity="other">%1$s songs</item>
+        <item quantity="one">%1$s song</item>
+    </plurals>
+    <plurals name="sx_heard_minutes">
+        <item quantity="other">minutes heard</item>
+        <item quantity="one">minute heard</item>
+    </plurals>
+    <plurals name="sx_lifetime_hours">
+        <item quantity="other">hours of music</item>
+        <item quantity="one">hour of music</item>
+    </plurals>
+    <plurals name="sx_vs_days">
+        <item quantity="other">against the average of %1$d days before</item>
+        <item quantity="one">against the day before</item>
+    </plurals>
+    <plurals name="sx_vs_months">
+        <item quantity="other">against the average of %1$d months before</item>
+        <item quantity="one">against the month before</item>
+    </plurals>
+    <plurals name="sx_vs_weeks">
+        <item quantity="other">against the average of %1$d weeks before</item>
+        <item quantity="one">against the week before</item>
+    </plurals>
+    <plurals name="sx_vs_years">
+        <item quantity="other">against the average of %1$d years before</item>
+        <item quantity="one">against the year before</item>
+    </plurals>
+    <plurals name="temu_n_members">
+        <item quantity="other">%1$d members</item>
+        <item quantity="one">%1$d member</item>
+    </plurals>
+    <plurals name="trl_done_missed">
+        <item quantity="other">Done. %1$d lines stay as they are.</item>
+        <item quantity="one">Done. %1$d line stays as it is.</item>
+    </plurals>
+    <plurals name="wake_song_count">
+        <item quantity="other">%d songs</item>
+        <item quantity="one">%d song</item>
+    </plurals>
+    <plurals name="watak_why_genres">
+        <item quantity="other">%1$d different genres</item>
+        <item quantity="one">%1$d different genre</item>
+    </plurals>
+    <plurals name="watak_why_repeats">
+        <item quantity="other">You played each song %1$d times on average</item>
+        <item quantity="one">You played each song %1$d time on average</item>
+    </plurals>
+    <plurals name="watak_why_run">
+        <item quantity="other">%1$d days without a break</item>
+        <item quantity="one">%1$d day without a break</item>
+    </plurals>
+    <plurals name="watak_why_top_song">
+        <item quantity="other">You went back to %1$s %2$d times</item>
+        <item quantity="one">You went back to %1$s %2$d time</item>
+    </plurals>
+    <plurals name="watak_why_variety">
+        <item quantity="other">%1$d songs by %2$d artists</item>
+        <item quantity="one">%1$d songs by %2$d artist</item>
+    </plurals>
+    <plurals name="you_days_in_row">
+        <item quantity="other">day streak</item>
+        <item quantity="one">day streak</item>
+    </plurals>
+    <plurals name="you_n_days">
+        <item quantity="other">%1$d days</item>
+        <item quantity="one">%1$d day</item>
+    </plurals>
+    <plurals name="you_to_go">
+        <item quantity="other">%1$d days to go</item>
+        <item quantity="one">%1$d day to go</item>
+    </plurals>
+</resources>

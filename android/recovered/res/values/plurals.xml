@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="about_heard_count">
+        <item quantity="other">Sudah %1$d kali kamu putar.</item>
+    </plurals>
+    <plurals name="about_played_last">
+        <item quantity="other">Diputar %1$d kali, terakhir %2$s.</item>
+    </plurals>
+    <plurals name="about_views">
+        <item quantity="other">Ditonton %1$s kali</item>
+    </plurals>
+    <plurals name="account_auvalys_n_settings">
+        <item quantity="other">%1$d pengaturan</item>
+    </plurals>
+    <plurals name="account_merged">
+        <item quantity="other">%1$d riwayat putar digabungkan</item>
+        <item quantity="one">%1$d riwayat putar digabungkan</item>
+    </plurals>
+    <plurals name="account_n_albums">
+        <item quantity="other">%1$d album</item>
+        <item quantity="one">%1$d album</item>
+    </plurals>
+    <plurals name="account_n_artists">
+        <item quantity="other">%1$d artis</item>
+        <item quantity="one">%1$d artis</item>
+    </plurals>
+    <plurals name="account_n_playlists">
+        <item quantity="other">%1$d playlist</item>
+        <item quantity="one">%1$d playlist</item>
+    </plurals>
+    <plurals name="account_n_podcasts">
+        <item quantity="other">%1$d podcast</item>
+        <item quantity="one">%1$d podcast</item>
+    </plurals>
+    <plurals name="ah_count">
+        <item quantity="other">%1$d lagu</item>
+        <item quantity="one">%1$d lagu</item>
+    </plurals>
+    <plurals name="artist_n_albums">
+        <item quantity="other">%1$d album</item>
+    </plurals>
+    <plurals name="bawa_left">
+        <item quantity="other">%1$d lagu tertinggal</item>
+    </plurals>
+    <plurals name="bawa_left_count">
+        <item quantity="other">%1$d lagu lain tidak ikut dibawa</item>
+    </plurals>
+    <plurals name="beranda_station_songs">
+        <item quantity="other">%1$d lagu</item>
+        <item quantity="one">%1$d lagu</item>
+    </plurals>
+    <plurals name="crash_admin_export_partial">
+        <item quantity="other">Hanya %1$d laporan yang termuat.</item>
+    </plurals>
+    <plurals name="crash_admin_export_progress">
+        <item quantity="other">%1$d laporan</item>
+    </plurals>
+    <plurals name="crash_admin_times">
+        <item quantity="other">%1$d kali</item>
+    </plurals>
+    <plurals name="diary_pull_added">
+        <item quantity="other">%1$d lagu ditambahkan ke riwayat</item>
+        <item quantity="one">%1$d lagu ditambahkan ke riwayat</item>
+    </plurals>
+    <plurals name="downloads_saving_count">
+        <item quantity="other">Menyimpan %1$d lagu ke ponsel</item>
+    </plurals>
+    <plurals name="downloads_toast_failed_many">
+        <item quantity="other">%1$d lagu gagal diunduh. Ketuk lagunya untuk coba lagi.</item>
+    </plurals>
+    <plurals name="hk_n_minutes">
+        <item quantity="other">%1$s menit</item>
+        <item quantity="one">%1$s menit</item>
+    </plurals>
+    <plurals name="hk_stats_last_days">
+        <item quantity="other">%1$d hari terakhir</item>
+        <item quantity="one">%1$d hari terakhir</item>
+    </plurals>
+    <plurals name="hm_circle_heard">
+        <item quantity="other">Kamu putar %1$d lagu</item>
+        <item quantity="one">Kamu putar %1$d lagu</item>
+    </plurals>
+    <plurals name="hm_faces_met">
+        <item quantity="other">Bertemu di %d lagumu</item>
+        <item quantity="one">Bertemu di %d lagumu</item>
+    </plurals>
+    <plurals name="hm_resume_left">
+        <item quantity="other">Sisa %1$d menit</item>
+        <item quantity="one">Sisa %1$d menit</item>
+    </plurals>
+    <plurals name="ih_see_all">
+        <item quantity="other">Lihat semua %d lagu</item>
+        <item quantity="one">Lihat semua %d lagu</item>
+    </plurals>
+    <plurals name="itm_n_yours">
+        <item quantity="other">%1$d lagu kamu</item>
+    </plurals>
+    <plurals name="kamu_streak_days">
+        <item quantity="other">%1$s hari</item>
+        <item quantity="one">%1$s hari</item>
+    </plurals>
+    <plurals name="kamu_times_day">
+        <item quantity="other">%1$d kali</item>
+        <item quantity="one">%1$d kali</item>
+    </plurals>
+    <plurals name="library_n_episodes">
+        <item quantity="other">%1$d episode</item>
+    </plurals>
+    <plurals name="library_n_songs">
+        <item quantity="other">%1$d lagu</item>
+    </plurals>
+    <plurals name="live_b56_notice_many">
+        <item quantity="other">%1$d permintaan baru</item>
+    </plurals>
+    <plurals name="live_b56_waiting">
+        <item quantity="other">%1$d permintaan menunggu</item>
+    </plurals>
+    <plurals name="live_b57_added_all">
+        <item quantity="other">%1$d lagu masuk ke Berikutnya</item>
+    </plurals>
+    <plurals name="live_b57_queue_full">
+        <item quantity="other">Berikutnya sudah penuh. Maksimal %1$d lagu.</item>
+    </plurals>
+    <plurals name="live_b57_req_full">
+        <item quantity="other">Kamu sudah minta %1$d lagu. Tunggu host memilih.</item>
+    </plurals>
+    <plurals name="live_b57_req_left">
+        <item quantity="other">Sisa %1$d permintaan</item>
+    </plurals>
+    <plurals name="live_b57_req_wait">
+        <item quantity="other">Bisa minta lagi dalam %1$d detik</item>
+    </plurals>
+    <plurals name="live_chat_invite_listening">
+        <item quantity="other">%1$d mendengarkan</item>
+    </plurals>
+    <plurals name="live_chat_new_count">
+        <item quantity="other">%1$d pesan baru</item>
+    </plurals>
+    <plurals name="live_listeners">
+        <item quantity="other">%1$d pendengar</item>
+    </plurals>
+    <plurals name="live_online">
+        <item quantity="other">%1$d orang online</item>
+    </plurals>
+    <plurals name="live_queue_count">
+        <item quantity="other">%1$d lagu</item>
+    </plurals>
+    <plurals name="live_report_count">
+        <item quantity="other">%1$d laporan</item>
+    </plurals>
+    <plurals name="lt_time_taps">
+        <item quantity="other">%1$d ketukan · ketuk lagi di baris ini</item>
+        <item quantity="one">%1$d ketukan · ketuk lagi di baris ini</item>
+    </plurals>
+    <plurals name="lt_ver_found">
+        <item quantity="other">%1$d versi lirik</item>
+        <item quantity="one">%1$d versi lirik</item>
+    </plurals>
+    <plurals name="lyv_sel_lines">
+        <item quantity="other">%1$d baris</item>
+        <item quantity="one">%1$d baris</item>
+    </plurals>
+    <plurals name="migrate_n_hearts">
+        <item quantity="other">%1$d lagu yang kamu sukai</item>
+    </plurals>
+    <plurals name="migrate_n_history">
+        <item quantity="other">%1$d riwayat putar</item>
+    </plurals>
+    <plurals name="migrate_n_library">
+        <item quantity="other">%1$d lagu di Pustaka</item>
+    </plurals>
+    <plurals name="migrate_n_lyrics">
+        <item quantity="other">%1$d lirik</item>
+    </plurals>
+    <plurals name="migrate_n_playlists">
+        <item quantity="other">%1$d playlist</item>
+    </plurals>
+    <plurals name="migrate_r_albums">
+        <item quantity="other">%1$d album</item>
+    </plurals>
+    <plurals name="migrate_r_artists">
+        <item quantity="other">%1$d artis</item>
+    </plurals>
+    <plurals name="migrate_r_podcasts">
+        <item quantity="other">%1$d podcast</item>
+    </plurals>
+    <plurals name="momen_days_line">
+        <item quantity="other">Ada musik di %1$d hari</item>
+        <item quantity="one">Ada musik di %1$d hari</item>
+    </plurals>
+    <plurals name="momen_found_label">
+        <item quantity="other">lagu baru</item>
+        <item quantity="one">lagu baru</item>
+    </plurals>
+    <plurals name="momen_l_found">
+        <item quantity="other">Kamu temukan %1$s, lalu memutarnya %2$d kali</item>
+        <item quantity="one">Kamu temukan %1$s, lalu memutarnya %2$d kali</item>
+    </plurals>
+    <plurals name="momen_l_loop">
+        <item quantity="other">%1$d kali berturut-turut, %2$s</item>
+        <item quantity="one">%1$d kali berturut-turut, %2$s</item>
+    </plurals>
+    <plurals name="momen_l_return">
+        <item quantity="other">Diputar lagi setelah %1$d hari</item>
+        <item quantity="one">Diputar lagi setelah %1$d hari</item>
+    </plurals>
+    <plurals name="nyala_next">
+        <item quantity="other">%2$d hari lagi menuju %1$s</item>
+        <item quantity="one">%2$d hari lagi menuju %1$s</item>
+    </plurals>
+    <plurals name="pages_albums">
+        <item quantity="other">%1$d album</item>
+        <item quantity="one">%1$d album</item>
+    </plurals>
+    <plurals name="pages_msg_play_next">
+        <item quantity="other">%1$d lagu akan diputar berikutnya</item>
+        <item quantity="one">%1$d lagu akan diputar berikutnya</item>
+    </plurals>
+    <plurals name="pages_msg_queue">
+        <item quantity="other">%1$d lagu ditambahkan ke antrean</item>
+        <item quantity="one">%1$d lagu ditambahkan ke antrean</item>
+    </plurals>
+    <plurals name="pages_songs">
+        <item quantity="other">%1$d lagu</item>
+        <item quantity="one">%1$d lagu</item>
+    </plurals>
+    <plurals name="podcasts_episodes">
+        <item quantity="other">%1$d episode</item>
+        <item quantity="one">%1$d episode</item>
+    </plurals>
+    <plurals name="pola_album_line">
+        <item quantity="other">%1$d lagu berbeda</item>
+        <item quantity="one">%1$d lagu berbeda</item>
+    </plurals>
+    <plurals name="pola_back_line">
+        <item quantity="other">Hilang %1$d hari, lalu kembali</item>
+        <item quantity="one">Hilang %1$d hari, lalu kembali</item>
+    </plurals>
+    <plurals name="pola_days_of">
+        <item quantity="other">%1$d dari %2$d hari</item>
+        <item quantity="one">%1$d dari %2$d hari</item>
+    </plurals>
+    <plurals name="pola_more">
+        <item quantity="other">Lihat %1$d lagi</item>
+        <item quantity="one">Lihat %1$d lagi</item>
+    </plurals>
+    <plurals name="pola_times">
+        <item quantity="other">%1$d kali</item>
+        <item quantity="one">%1$d kali</item>
+    </plurals>
+    <plurals name="profil_flame_record">
+        <item quantity="other">Rekor %1$s hari</item>
+        <item quantity="one">Rekor %1$s hari</item>
+    </plurals>
+    <plurals name="profile_b57_unit_days">
+        <item quantity="other">hari</item>
+        <item quantity="one">hari</item>
+    </plurals>
+    <plurals name="profile_unit_minutes">
+        <item quantity="other">menit</item>
+        <item quantity="one">menit</item>
+    </plurals>
+    <plurals name="profile_unit_times">
+        <item quantity="other">kali</item>
+        <item quantity="one">kali</item>
+    </plurals>
+    <plurals name="qs_heard_n">
+        <item quantity="other">%1$d lagu tadi</item>
+    </plurals>
+    <plurals name="qs_out_n">
+        <item quantity="other">%1$d lagu dikeluarkan</item>
+    </plurals>
+    <plurals name="sel_msg_copied_n">
+        <item quantity="other">%1$d lagu disalin ke %2$s</item>
+    </plurals>
+    <plurals name="share_pl_skipped">
+        <item quantity="other">%1$d lagu tidak ikut dibagikan</item>
+    </plurals>
+    <plurals name="share_pl_skipped_phone">
+        <item quantity="other">%1$d lagu dari ponsel tidak ikut</item>
+    </plurals>
+    <plurals name="spotify_song_count">
+        <item quantity="other">%d lagu</item>
+    </plurals>
+    <plurals name="sx_active_days">
+        <item quantity="other">%1$d dari %2$d hari ada musik</item>
+        <item quantity="one">%1$d dari %2$d hari ada musik</item>
+    </plurals>
+    <plurals name="sx_active_hours">
+        <item quantity="other">%1$d jam ada musik</item>
+        <item quantity="one">%1$d jam ada musik</item>
+    </plurals>
+    <plurals name="sx_days">
+        <item quantity="other">%1$d hari</item>
+        <item quantity="one">%1$d hari</item>
+    </plurals>
+    <plurals name="sx_days_music">
+        <item quantity="other">%1$s hari ada musik</item>
+        <item quantity="one">%1$s hari ada musik</item>
+    </plurals>
+    <plurals name="sx_fig_artists">
+        <item quantity="other">artis</item>
+        <item quantity="one">artis</item>
+    </plurals>
+    <plurals name="sx_fig_artists_n">
+        <item quantity="other">%1$s artis</item>
+        <item quantity="one">%1$s artis</item>
+    </plurals>
+    <plurals name="sx_fig_days">
+        <item quantity="other">hari ada musik</item>
+        <item quantity="one">hari ada musik</item>
+    </plurals>
+    <plurals name="sx_fig_new">
+        <item quantity="other">lagu baru</item>
+        <item quantity="one">lagu baru</item>
+    </plurals>
+    <plurals name="sx_fig_songs">
+        <item quantity="other">lagu</item>
+        <item quantity="one">lagu</item>
+    </plurals>
+    <plurals name="sx_fig_songs_n">
+        <item quantity="other">%1$s lagu</item>
+        <item quantity="one">%1$s lagu</item>
+    </plurals>
+    <plurals name="sx_heard_minutes">
+        <item quantity="other">menit didengar</item>
+        <item quantity="one">menit didengar</item>
+    </plurals>
+    <plurals name="sx_lifetime_hours">
+        <item quantity="other">jam musik</item>
+        <item quantity="one">jam musik</item>
+    </plurals>
+    <plurals name="sx_vs_days">
+        <item quantity="other">dibanding rata-rata %1$d hari sebelumnya</item>
+        <item quantity="one">dibanding %1$d hari sebelumnya</item>
+    </plurals>
+    <plurals name="sx_vs_months">
+        <item quantity="other">dibanding rata-rata %1$d bulan sebelumnya</item>
+        <item quantity="one">dibanding %1$d bulan sebelumnya</item>
+    </plurals>
+    <plurals name="sx_vs_weeks">
+        <item quantity="other">dibanding rata-rata %1$d pekan sebelumnya</item>
+        <item quantity="one">dibanding %1$d pekan sebelumnya</item>
+    </plurals>
+    <plurals name="sx_vs_years">
+        <item quantity="other">dibanding rata-rata %1$d tahun sebelumnya</item>
+        <item quantity="one">dibanding %1$d tahun sebelumnya</item>
+    </plurals>
+    <plurals name="temu_n_members">
+        <item quantity="other">%1$d anggota</item>
+    </plurals>
+    <plurals name="trl_done_missed">
+        <item quantity="other">Selesai. %1$d baris tetap asli.</item>
+    </plurals>
+    <plurals name="wake_song_count">
+        <item quantity="other">%d lagu</item>
+    </plurals>
+    <plurals name="watak_why_genres">
+        <item quantity="other">%1$d genre berbeda</item>
+        <item quantity="one">%1$d genre berbeda</item>
+    </plurals>
+    <plurals name="watak_why_repeats">
+        <item quantity="other">Rata-rata tiap lagu kamu putar %1$d kali</item>
+        <item quantity="one">Rata-rata tiap lagu kamu putar %1$d kali</item>
+    </plurals>
+    <plurals name="watak_why_run">
+        <item quantity="other">%1$d hari tanpa putus</item>
+        <item quantity="one">%1$d hari tanpa putus</item>
+    </plurals>
+    <plurals name="watak_why_top_song">
+        <item quantity="other">Kamu kembali ke %1$s sebanyak %2$d kali</item>
+        <item quantity="one">Kamu kembali ke %1$s sebanyak %2$d kali</item>
+    </plurals>
+    <plurals name="watak_why_variety">
+        <item quantity="other">%1$d lagu dari %2$d artis</item>
+        <item quantity="one">%1$d lagu dari %2$d artis</item>
+    </plurals>
+    <plurals name="you_days_in_row">
+        <item quantity="other">hari beruntun</item>
+        <item quantity="one">hari beruntun</item>
+    </plurals>
+    <plurals name="you_n_days">
+        <item quantity="other">%1$d hari</item>
+        <item quantity="one">%1$d hari</item>
+    </plurals>
+    <plurals name="you_to_go">
+        <item quantity="other">%1$d hari lagi</item>
+        <item quantity="one">%1$d hari lagi</item>
+    </plurals>
+</resources>

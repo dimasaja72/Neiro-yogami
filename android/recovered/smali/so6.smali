@@ -1,0 +1,385 @@
+.class public final Lso6;
+.super Lp39;
+.source "r8-map-id-d9eaac8385f8ca169624e6f344f56c1d7a59bc450ed8de3f3538fa45513a533f"
+
+# interfaces
+.implements Landroid/os/Parcelable;
+.implements Lgq8;
+.implements Lf39;
+.implements Lh66;
+
+
+# static fields
+.field public static final CREATOR:Landroid/os/Parcelable$Creator;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Landroid/os/Parcelable$Creator<",
+            "Lso6;",
+            ">;"
+        }
+    .end annotation
+.end field
+
+
+# instance fields
+.field public Y:Lfq8;
+
+
+# direct methods
+.method static constructor <clinit>()V
+    .locals 2
+
+    .line 1
+    new-instance v0, Lna;
+
+    .line 3
+    const/16 v1, 0x12
+
+    .line 5
+    invoke-direct {v0, v1}, Lna;-><init>(B)V
+
+    .line 8
+    sput-object v0, Lso6;->CREATOR:Landroid/os/Parcelable$Creator;
+
+    .line 10
+    return-void
+.end method
+
+.method public constructor <init>(J)V
+    .locals 4
+
+    .line 1
+    invoke-direct {p0}, Lp39;-><init>()V
+
+    .line 4
+    invoke-static {}, Lbq8;->h()Lup8;
+
+    .line 7
+    move-result-object v0
+
+    .line 8
+    new-instance v1, Lfq8;
+
+    .line 10
+    invoke-virtual {v0}, Lup8;->g()J
+
+    .line 13
+    move-result-wide v2
+
+    .line 14
+    invoke-direct {v1, v2, v3, p1, p2}, Lfq8;-><init>(JJ)V
+
+    .line 17
+    instance-of v0, v0, Lrd3;
+
+    .line 19
+    if-nez v0, :cond_0
+
+    .line 21
+    new-instance v0, Lfq8;
+
+    .line 23
+    const-wide/16 v2, 0x1
+
+    .line 25
+    invoke-direct {v0, v2, v3, p1, p2}, Lfq8;-><init>(JJ)V
+
+    .line 28
+    iput-object v0, v1, Lr39;->b:Lr39;
+
+    .line 30
+    :cond_0
+    iput-object v1, p0, Lso6;->Y:Lfq8;
+
+    .line 32
+    return-void
+.end method
+
+
+# virtual methods
+.method public final a()Lr39;
+    .locals 0
+
+    .line 1
+    iget-object p0, p0, Lso6;->Y:Lfq8;
+
+    .line 3
+    return-object p0
+.end method
+
+.method public final b(Lr39;Lr39;Lr39;)Lr39;
+    .locals 2
+
+    .line 1
+    move-object p0, p2
+
+    .line 2
+    check-cast p0, Lfq8;
+
+    .line 4
+    check-cast p3, Lfq8;
+
+    .line 6
+    iget-wide p0, p0, Lfq8;->c:J
+
+    .line 8
+    iget-wide v0, p3, Lfq8;->c:J
+
+    .line 10
+    cmp-long p0, p0, v0
+
+    .line 12
+    if-nez p0, :cond_0
+
+    .line 14
+    return-object p2
+
+    .line 15
+    :cond_0
+    const/4 p0, 0x0
+
+    .line 16
+    return-object p0
+.end method
+
+.method public final d()Liq8;
+    .locals 0
+
+    .line 1
+    sget-object p0, Lsp8;->q0:Lsp8;
+
+    .line 3
+    return-object p0
+.end method
+
+.method public final describeContents()I
+    .locals 0
+
+    .line 1
+    const/4 p0, 0x0
+
+    .line 2
+    return p0
+.end method
+
+.method public final e(Lr39;)V
+    .locals 0
+
+    .line 1
+    check-cast p1, Lfq8;
+
+    .line 3
+    iput-object p1, p0, Lso6;->Y:Lfq8;
+
+    .line 5
+    return-void
+.end method
+
+.method public final getValue()Ljava/lang/Object;
+    .locals 2
+
+    .line 1
+    invoke-virtual {p0}, Lso6;->h()J
+
+    .line 4
+    move-result-wide v0
+
+    .line 5
+    invoke-static {v0, v1}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+
+    .line 8
+    move-result-object p0
+
+    .line 9
+    return-object p0
+.end method
+
+.method public final h()J
+    .locals 2
+
+    .line 1
+    iget-object v0, p0, Lso6;->Y:Lfq8;
+
+    .line 3
+    invoke-static {v0, p0}, Lbq8;->s(Lr39;Lo39;)Lr39;
+
+    .line 6
+    move-result-object p0
+
+    .line 7
+    check-cast p0, Lfq8;
+
+    .line 9
+    iget-wide v0, p0, Lfq8;->c:J
+
+    .line 11
+    return-wide v0
+.end method
+
+.method public final i(J)V
+    .locals 4
+
+    .line 1
+    iget-object v0, p0, Lso6;->Y:Lfq8;
+
+    .line 3
+    invoke-static {v0, p0}, Lbq8;->g(Lr39;Lo39;)Lr39;
+
+    .line 6
+    move-result-object v0
+
+    .line 7
+    check-cast v0, Lfq8;
+
+    .line 9
+    iget-wide v1, v0, Lfq8;->c:J
+
+    .line 11
+    cmp-long v1, v1, p1
+
+    .line 13
+    if-eqz v1, :cond_0
+
+    .line 15
+    iget-object v1, p0, Lso6;->Y:Lfq8;
+
+    .line 17
+    sget-object v2, Lbq8;->c:Ljava/lang/Object;
+
+    .line 19
+    monitor-enter v2
+
+    .line 20
+    :try_start_0
+    invoke-static {}, Lbq8;->h()Lup8;
+
+    .line 23
+    move-result-object v3
+
+    .line 24
+    invoke-static {v1, p0, v3, v0}, Lbq8;->n(Lr39;Lp39;Lup8;Lr39;)Lr39;
+
+    .line 27
+    move-result-object v0
+
+    .line 28
+    check-cast v0, Lfq8;
+
+    .line 30
+    iput-wide p1, v0, Lfq8;->c:J
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    .line 32
+    monitor-exit v2
+
+    .line 33
+    invoke-static {v3, p0}, Lbq8;->l(Lup8;Lo39;)V
+
+    .line 36
+    return-void
+
+    .line 37
+    :catchall_0
+    move-exception p0
+
+    .line 38
+    monitor-exit v2
+
+    .line 39
+    throw p0
+
+    .line 40
+    :cond_0
+    return-void
+.end method
+
+.method public final setValue(Ljava/lang/Object;)V
+    .locals 2
+
+    .line 1
+    check-cast p1, Ljava/lang/Number;
+
+    .line 3
+    invoke-virtual {p1}, Ljava/lang/Number;->longValue()J
+
+    .line 6
+    move-result-wide v0
+
+    .line 7
+    invoke-virtual {p0, v0, v1}, Lso6;->i(J)V
+
+    .line 10
+    return-void
+.end method
+
+.method public final toString()Ljava/lang/String;
+    .locals 4
+
+    .line 1
+    iget-object v0, p0, Lso6;->Y:Lfq8;
+
+    .line 3
+    invoke-static {v0, p0}, Lbq8;->g(Lr39;Lo39;)Lr39;
+
+    .line 6
+    move-result-object v0
+
+    .line 7
+    check-cast v0, Lfq8;
+
+    .line 9
+    iget-wide v0, v0, Lfq8;->c:J
+
+    .line 11
+    invoke-virtual {p0}, Ljava/lang/Object;->hashCode()I
+
+    .line 14
+    move-result p0
+
+    .line 15
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    .line 17
+    const-string v3, "MutableLongState(value="
+
+    .line 19
+    invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    .line 22
+    invoke-virtual {v2, v0, v1}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+
+    .line 25
+    const-string v0, ")@"
+
+    .line 27
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 30
+    invoke-virtual {v2, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    .line 33
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    .line 36
+    move-result-object p0
+
+    .line 37
+    return-object p0
+.end method
+
+.method public final writeToParcel(Landroid/os/Parcel;I)V
+    .locals 2
+
+    .line 1
+    invoke-virtual {p0}, Lso6;->h()J
+
+    .line 4
+    move-result-wide v0
+
+    .line 5
+    invoke-virtual {p1, v0, v1}, Landroid/os/Parcel;->writeLong(J)V
+
+    .line 8
+    return-void
+.end method

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/widget_root" android:background="@drawable/widget_fallback_bg" android:padding="16.0dip" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:layout_width="24.0dip" android:layout_height="24.0dip" android:src="@drawable/auv_glyph" android:importantForAccessibility="no" />
+    <LinearLayout android:orientation="vertical" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0" android:layout_marginStart="16.0dip">
+        <TextView android:textSize="16.0sp" android:textColor="#ffeff1f5" android:ellipsize="end" android:id="@id/widget_title" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="@string/brand_name" android:maxLines="1" android:fontFamily="sans-serif-medium" />
+        <TextView android:textSize="14.0sp" android:textColor="#ffacb1b8" android:ellipsize="end" android:id="@id/widget_artist" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="@string/wdg_idle_line" android:maxLines="1" />
+    </LinearLayout>
+</LinearLayout>

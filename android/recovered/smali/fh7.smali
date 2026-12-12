@@ -1,0 +1,114 @@
+.class public final enum Lfh7;
+.super Ljava/lang/Enum;
+.source "r8-map-id-d9eaac8385f8ca169624e6f344f56c1d7a59bc450ed8de3f3538fa45513a533f"
+
+
+# static fields
+.field public static final enum X:Lfh7;
+
+.field public static final enum Y:Lfh7;
+
+.field public static final enum Z:Lfh7;
+
+.field public static final synthetic i0:[Lfh7;
+
+
+# direct methods
+.method static constructor <clinit>()V
+    .locals 5
+
+    .line 1
+    new-instance v0, Lfh7;
+
+    .line 3
+    const-string v1, "PASS_THROUGH"
+
+    .line 5
+    const/4 v2, 0x0
+
+    .line 6
+    invoke-direct {v0, v1, v2}, Ljava/lang/Enum;-><init>(Ljava/lang/String;I)V
+
+    .line 9
+    sput-object v0, Lfh7;->X:Lfh7;
+
+    .line 11
+    new-instance v1, Lfh7;
+
+    .line 13
+    const-string v2, "DISCARD_AFTER_NEXT_SAMPLE_METADATA"
+
+    .line 15
+    const/4 v3, 0x1
+
+    .line 16
+    invoke-direct {v1, v2, v3}, Ljava/lang/Enum;-><init>(Ljava/lang/String;I)V
+
+    .line 19
+    sput-object v1, Lfh7;->Y:Lfh7;
+
+    .line 21
+    new-instance v2, Lfh7;
+
+    .line 23
+    const-string v3, "DISCARDING"
+
+    .line 25
+    const/4 v4, 0x2
+
+    .line 26
+    invoke-direct {v2, v3, v4}, Ljava/lang/Enum;-><init>(Ljava/lang/String;I)V
+
+    .line 29
+    sput-object v2, Lfh7;->Z:Lfh7;
+
+    .line 31
+    filled-new-array {v0, v1, v2}, [Lfh7;
+
+    .line 34
+    move-result-object v0
+
+    .line 35
+    sput-object v0, Lfh7;->i0:[Lfh7;
+
+    .line 37
+    return-void
+.end method
+
+.method public static valueOf(Ljava/lang/String;)Lfh7;
+    .locals 1
+
+    .line 1
+    const-class v0, Lfh7;
+
+    .line 3
+    invoke-static {v0, p0}, Ljava/lang/Enum;->valueOf(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;
+
+    .line 6
+    move-result-object p0
+
+    .line 7
+    check-cast p0, Lfh7;
+
+    .line 9
+    return-object p0
+.end method
+
+.method public static values()[Lfh7;
+    .locals 1
+
+    .line 1
+    sget-object v0, Lfh7;->i0:[Lfh7;
+
+    .line 3
+    invoke-virtual {v0}, [Lfh7;->clone()Ljava/lang/Object;
+
+    .line 6
+    move-result-object v0
+
+    .line 7
+    check-cast v0, [Lfh7;
+
+    .line 9
+    return-object v0
+.end method

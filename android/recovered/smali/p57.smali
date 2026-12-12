@@ -1,0 +1,689 @@
+.class public final Lp57;
+.super Ljava/lang/Object;
+.source "r8-map-id-d9eaac8385f8ca169624e6f344f56c1d7a59bc450ed8de3f3538fa45513a533f"
+
+
+# instance fields
+.field public final a:J
+
+.field public final b:J
+
+.field public final c:J
+
+.field public final d:J
+
+.field public final e:Z
+
+.field public final f:F
+
+.field public final g:I
+
+.field public final h:Z
+
+.field public final i:Ljava/util/ArrayList;
+
+.field public final j:J
+
+.field public final k:F
+
+.field public final l:J
+
+.field public final m:J
+
+
+# direct methods
+.method public constructor <init>(JJJJZFIZLjava/util/ArrayList;JFJJ)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    .line 4
+    iput-wide p1, p0, Lp57;->a:J
+
+    .line 6
+    iput-wide p3, p0, Lp57;->b:J
+
+    .line 8
+    iput-wide p5, p0, Lp57;->c:J
+
+    .line 10
+    iput-wide p7, p0, Lp57;->d:J
+
+    .line 12
+    iput-boolean p9, p0, Lp57;->e:Z
+
+    .line 14
+    iput p10, p0, Lp57;->f:F
+
+    .line 16
+    iput p11, p0, Lp57;->g:I
+
+    .line 18
+    iput-boolean p12, p0, Lp57;->h:Z
+
+    .line 20
+    iput-object p13, p0, Lp57;->i:Ljava/util/ArrayList;
+
+    .line 22
+    iput-wide p14, p0, Lp57;->j:J
+
+    .line 24
+    move/from16 p1, p16
+
+    .line 26
+    iput p1, p0, Lp57;->k:F
+
+    .line 28
+    move-wide/from16 p1, p17
+
+    .line 30
+    iput-wide p1, p0, Lp57;->l:J
+
+    .line 32
+    move-wide/from16 p1, p19
+
+    .line 34
+    iput-wide p1, p0, Lp57;->m:J
+
+    .line 36
+    return-void
+.end method
+
+
+# virtual methods
+.method public final equals(Ljava/lang/Object;)Z
+    .locals 4
+
+    .line 1
+    if-ne p0, p1, :cond_0
+
+    .line 3
+    goto/16 :goto_0
+
+    .line 5
+    :cond_0
+    instance-of v0, p1, Lp57;
+
+    .line 7
+    if-nez v0, :cond_1
+
+    .line 9
+    goto/16 :goto_1
+
+    .line 11
+    :cond_1
+    check-cast p1, Lp57;
+
+    .line 13
+    iget-wide v0, p0, Lp57;->a:J
+
+    .line 15
+    iget-wide v2, p1, Lp57;->a:J
+
+    .line 17
+    invoke-static {v0, v1, v2, v3}, Lm57;->a(JJ)Z
+
+    .line 20
+    move-result v0
+
+    .line 21
+    if-nez v0, :cond_2
+
+    .line 23
+    goto/16 :goto_1
+
+    .line 25
+    :cond_2
+    iget-wide v0, p0, Lp57;->b:J
+
+    .line 27
+    iget-wide v2, p1, Lp57;->b:J
+
+    .line 29
+    cmp-long v0, v0, v2
+
+    .line 31
+    if-eqz v0, :cond_3
+
+    .line 33
+    goto/16 :goto_1
+
+    .line 35
+    :cond_3
+    iget-wide v0, p0, Lp57;->c:J
+
+    .line 37
+    iget-wide v2, p1, Lp57;->c:J
+
+    .line 39
+    invoke-static {v0, v1, v2, v3}, Lee6;->c(JJ)Z
+
+    .line 42
+    move-result v0
+
+    .line 43
+    if-nez v0, :cond_4
+
+    .line 45
+    goto/16 :goto_1
+
+    .line 47
+    :cond_4
+    iget-wide v0, p0, Lp57;->d:J
+
+    .line 49
+    iget-wide v2, p1, Lp57;->d:J
+
+    .line 51
+    invoke-static {v0, v1, v2, v3}, Lee6;->c(JJ)Z
+
+    .line 54
+    move-result v0
+
+    .line 55
+    if-nez v0, :cond_5
+
+    .line 57
+    goto :goto_1
+
+    .line 58
+    :cond_5
+    iget-boolean v0, p0, Lp57;->e:Z
+
+    .line 60
+    iget-boolean v1, p1, Lp57;->e:Z
+
+    .line 62
+    if-eq v0, v1, :cond_6
+
+    .line 64
+    goto :goto_1
+
+    .line 65
+    :cond_6
+    iget v0, p0, Lp57;->f:F
+
+    .line 67
+    iget v1, p1, Lp57;->f:F
+
+    .line 69
+    invoke-static {v0, v1}, Ljava/lang/Float;->compare(FF)I
+
+    .line 72
+    move-result v0
+
+    .line 73
+    if-eqz v0, :cond_7
+
+    .line 75
+    goto :goto_1
+
+    .line 76
+    :cond_7
+    iget v0, p0, Lp57;->g:I
+
+    .line 78
+    iget v1, p1, Lp57;->g:I
+
+    .line 80
+    if-ne v0, v1, :cond_e
+
+    .line 82
+    iget-boolean v0, p0, Lp57;->h:Z
+
+    .line 84
+    iget-boolean v1, p1, Lp57;->h:Z
+
+    .line 86
+    if-eq v0, v1, :cond_8
+
+    .line 88
+    goto :goto_1
+
+    .line 89
+    :cond_8
+    iget-object v0, p0, Lp57;->i:Ljava/util/ArrayList;
+
+    .line 91
+    iget-object v1, p1, Lp57;->i:Ljava/util/ArrayList;
+
+    .line 93
+    invoke-virtual {v0, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+
+    .line 96
+    move-result v0
+
+    .line 97
+    if-nez v0, :cond_9
+
+    .line 99
+    goto :goto_1
+
+    .line 100
+    :cond_9
+    iget-wide v0, p0, Lp57;->j:J
+
+    .line 102
+    iget-wide v2, p1, Lp57;->j:J
+
+    .line 104
+    invoke-static {v0, v1, v2, v3}, Lee6;->c(JJ)Z
+
+    .line 107
+    move-result v0
+
+    .line 108
+    if-nez v0, :cond_a
+
+    .line 110
+    goto :goto_1
+
+    .line 111
+    :cond_a
+    iget v0, p0, Lp57;->k:F
+
+    .line 113
+    iget v1, p1, Lp57;->k:F
+
+    .line 115
+    invoke-static {v0, v1}, Ljava/lang/Float;->compare(FF)I
+
+    .line 118
+    move-result v0
+
+    .line 119
+    if-eqz v0, :cond_b
+
+    .line 121
+    goto :goto_1
+
+    .line 122
+    :cond_b
+    iget-wide v0, p0, Lp57;->l:J
+
+    .line 124
+    iget-wide v2, p1, Lp57;->l:J
+
+    .line 126
+    invoke-static {v0, v1, v2, v3}, Lee6;->c(JJ)Z
+
+    .line 129
+    move-result v0
+
+    .line 130
+    if-nez v0, :cond_c
+
+    .line 132
+    goto :goto_1
+
+    .line 133
+    :cond_c
+    iget-wide v0, p0, Lp57;->m:J
+
+    .line 135
+    iget-wide p0, p1, Lp57;->m:J
+
+    .line 137
+    invoke-static {v0, v1, p0, p1}, Lee6;->c(JJ)Z
+
+    .line 140
+    move-result p0
+
+    .line 141
+    if-nez p0, :cond_d
+
+    .line 143
+    goto :goto_1
+
+    .line 144
+    :cond_d
+    :goto_0
+    const/4 p0, 0x1
+
+    .line 145
+    return p0
+
+    .line 146
+    :cond_e
+    :goto_1
+    const/4 p0, 0x0
+
+    .line 147
+    return p0
+.end method
+
+.method public final hashCode()I
+    .locals 4
+
+    .line 1
+    iget-wide v0, p0, Lp57;->a:J
+
+    .line 3
+    invoke-static {v0, v1}, Ljava/lang/Long;->hashCode(J)I
+
+    .line 6
+    move-result v0
+
+    .line 7
+    const/16 v1, 0x1f
+
+    .line 9
+    mul-int/2addr v0, v1
+
+    .line 10
+    iget-wide v2, p0, Lp57;->b:J
+
+    .line 12
+    invoke-static {v2, v3, v0, v1}, Ldr1;->d(JII)I
+
+    .line 15
+    move-result v0
+
+    .line 16
+    iget-wide v2, p0, Lp57;->c:J
+
+    .line 18
+    invoke-static {v2, v3, v0, v1}, Ldr1;->d(JII)I
+
+    .line 21
+    move-result v0
+
+    .line 22
+    iget-wide v2, p0, Lp57;->d:J
+
+    .line 24
+    invoke-static {v2, v3, v0, v1}, Ldr1;->d(JII)I
+
+    .line 27
+    move-result v0
+
+    .line 28
+    iget-boolean v2, p0, Lp57;->e:Z
+
+    .line 30
+    invoke-static {v0, v1, v2}, Lgi6;->d(IIZ)I
+
+    .line 33
+    move-result v0
+
+    .line 34
+    iget v2, p0, Lp57;->f:F
+
+    .line 36
+    invoke-static {v2, v0, v1}, Lvea;->c(FII)I
+
+    .line 39
+    move-result v0
+
+    .line 40
+    iget v2, p0, Lp57;->g:I
+
+    .line 42
+    invoke-static {v2, v0, v1}, Lat0;->e(III)I
+
+    .line 45
+    move-result v0
+
+    .line 46
+    iget-boolean v2, p0, Lp57;->h:Z
+
+    .line 48
+    invoke-static {v0, v1, v2}, Lgi6;->d(IIZ)I
+
+    .line 51
+    move-result v0
+
+    .line 52
+    iget-object v2, p0, Lp57;->i:Ljava/util/ArrayList;
+
+    .line 54
+    invoke-static {v2, v0, v1}, Lat0;->g(Ljava/util/ArrayList;II)I
+
+    .line 57
+    move-result v0
+
+    .line 58
+    iget-wide v2, p0, Lp57;->j:J
+
+    .line 60
+    invoke-static {v2, v3, v0, v1}, Ldr1;->d(JII)I
+
+    .line 63
+    move-result v0
+
+    .line 64
+    iget v2, p0, Lp57;->k:F
+
+    .line 66
+    invoke-static {v2, v0, v1}, Lvea;->c(FII)I
+
+    .line 69
+    move-result v0
+
+    .line 70
+    iget-wide v2, p0, Lp57;->l:J
+
+    .line 72
+    invoke-static {v2, v3, v0, v1}, Ldr1;->d(JII)I
+
+    .line 75
+    move-result v0
+
+    .line 76
+    iget-wide v1, p0, Lp57;->m:J
+
+    .line 78
+    invoke-static {v1, v2}, Ljava/lang/Long;->hashCode(J)I
+
+    .line 81
+    move-result p0
+
+    .line 82
+    add-int/2addr p0, v0
+
+    .line 83
+    return p0
+.end method
+
+.method public final toString()Ljava/lang/String;
+    .locals 11
+
+    .line 1
+    iget-wide v0, p0, Lp57;->a:J
+
+    .line 3
+    invoke-static {v0, v1}, Lm57;->b(J)Ljava/lang/String;
+
+    .line 6
+    move-result-object v0
+
+    .line 7
+    iget-wide v1, p0, Lp57;->c:J
+
+    .line 9
+    invoke-static {v1, v2}, Lee6;->h(J)Ljava/lang/String;
+
+    .line 12
+    move-result-object v1
+
+    .line 13
+    iget-wide v2, p0, Lp57;->d:J
+
+    .line 15
+    invoke-static {v2, v3}, Lee6;->h(J)Ljava/lang/String;
+
+    .line 18
+    move-result-object v2
+
+    .line 19
+    iget v3, p0, Lp57;->g:I
+
+    .line 21
+    invoke-static {v3}, Lv57;->a(I)Ljava/lang/String;
+
+    .line 24
+    move-result-object v3
+
+    .line 25
+    iget-wide v4, p0, Lp57;->j:J
+
+    .line 27
+    invoke-static {v4, v5}, Lee6;->h(J)Ljava/lang/String;
+
+    .line 30
+    move-result-object v4
+
+    .line 31
+    iget-wide v5, p0, Lp57;->l:J
+
+    .line 33
+    invoke-static {v5, v6}, Lee6;->h(J)Ljava/lang/String;
+
+    .line 36
+    move-result-object v5
+
+    .line 37
+    iget-wide v6, p0, Lp57;->m:J
+
+    .line 39
+    invoke-static {v6, v7}, Lee6;->h(J)Ljava/lang/String;
+
+    .line 42
+    move-result-object v6
+
+    .line 43
+    const-string v7, "PointerInputEventData(id="
+
+    .line 45
+    const-string v8, ", uptime="
+
+    .line 47
+    iget-wide v9, p0, Lp57;->b:J
+
+    .line 49
+    invoke-static {v7, v0, v8, v9, v10}, Ldr1;->o(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)Ljava/lang/StringBuilder;
+
+    .line 52
+    move-result-object v0
+
+    .line 53
+    const-string v7, ", positionOnScreen="
+
+    .line 55
+    const-string v8, ", position="
+
+    .line 57
+    invoke-static {v0, v7, v1, v8, v2}, Low2;->v(Ljava/lang/StringBuilder;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+
+    .line 60
+    const-string v1, ", down="
+
+    .line 62
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 65
+    iget-boolean v1, p0, Lp57;->e:Z
+
+    .line 67
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+
+    .line 70
+    const-string v1, ", pressure="
+
+    .line 72
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 75
+    iget v1, p0, Lp57;->f:F
+
+    .line 77
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(F)Ljava/lang/StringBuilder;
+
+    .line 80
+    const-string v1, ", type="
+
+    .line 82
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 85
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 88
+    const-string v1, ", activeHover="
+
+    .line 90
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 93
+    iget-boolean v1, p0, Lp57;->h:Z
+
+    .line 95
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+
+    .line 98
+    const-string v1, ", historical="
+
+    .line 100
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 103
+    iget-object v1, p0, Lp57;->i:Ljava/util/ArrayList;
+
+    .line 105
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+
+    .line 108
+    const-string v1, ", scrollDelta="
+
+    .line 110
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 113
+    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 116
+    const-string v1, ", scaleGestureFactor="
+
+    .line 118
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 121
+    iget p0, p0, Lp57;->k:F
+
+    .line 123
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(F)Ljava/lang/StringBuilder;
+
+    .line 126
+    const-string p0, ", panGestureOffset="
+
+    .line 128
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 131
+    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 134
+    const-string p0, ", originalEventPosition="
+
+    .line 136
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 139
+    invoke-virtual {v0, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 142
+    const-string p0, ")"
+
+    .line 144
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 147
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    .line 150
+    move-result-object p0
+
+    .line 151
+    return-object p0
+.end method

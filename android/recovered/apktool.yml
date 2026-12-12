@@ -1,0 +1,40 @@
+!!brut.androlib.meta.MetaInfo
+apkFileName: neiro.apk
+compressionType: false
+doNotCompress:
+- resources.arsc
+- png
+- mp4
+- assets/dexopt/baseline.prof
+- assets/dexopt/baseline.profm
+- assets/poster/modnet.aumn
+- assets/poster/realesr.aumn
+isFrameworkApk: false
+packageInfo:
+  forcedPackageId: '127'
+  renameManifestPackage: com.neiro.music
+sdkInfo:
+  minSdkVersion: '26'
+  targetSdkVersion: '36'
+sharedLibrary: false
+sparseResources: false
+unknownFiles:
+  DebugProbesKt.bin: '8'
+  com/atilika/kuromoji/ipadic/characterDefinitions.bin: '8'
+  com/atilika/kuromoji/ipadic/connectionCosts.bin: '8'
+  com/atilika/kuromoji/ipadic/doubleArrayTrie.bin: '8'
+  com/atilika/kuromoji/ipadic/tokenInfoDictionary.bin: '8'
+  com/atilika/kuromoji/ipadic/tokenInfoFeaturesMap.bin: '8'
+  com/atilika/kuromoji/ipadic/tokenInfoPartOfSpeechMap.bin: '8'
+  com/atilika/kuromoji/ipadic/tokenInfoTargetMap.bin: '8'
+  com/atilika/kuromoji/ipadic/unknownDictionary.bin: '8'
+  okhttp3/internal/publicsuffix/NOTICE: '8'
+  okhttp3/internal/publicsuffix/publicsuffixes.gz: '8'
+usesFramework:
+  ids:
+  - 1
+  tag: null
+version: 2.7.0-dirty
+versionInfo:
+  versionCode: '5'
+  versionName: 0.2.5

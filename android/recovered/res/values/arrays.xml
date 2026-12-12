@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="watak_traits_BEE">
+        <item>Fokus</item>
+        <item>Rajin</item>
+        <item>Produktif</item>
+    </string-array>
+    <string-array name="watak_traits_BUTTERFLY">
+        <item>Penasaran</item>
+        <item>Bebas</item>
+        <item>Mudah jatuh cinta</item>
+    </string-array>
+    <string-array name="watak_traits_CAT">
+        <item>Santai</item>
+        <item>Mandiri</item>
+        <item>Ikut suasana hati</item>
+    </string-array>
+    <string-array name="watak_traits_DEER">
+        <item>Lembut</item>
+        <item>Tenang</item>
+        <item>Penuh rasa</item>
+    </string-array>
+    <string-array name="watak_traits_DOLPHIN">
+        <item>Cerdas</item>
+        <item>Ceria</item>
+        <item>Suka menjelajah</item>
+    </string-array>
+    <string-array name="watak_traits_DRAGON">
+        <item>Kuat</item>
+        <item>Gigih</item>
+        <item>Tak kenal lelah</item>
+    </string-array>
+    <string-array name="watak_traits_ELEPHANT">
+        <item>Setia</item>
+        <item>Hangat</item>
+        <item>Tak mudah lupa</item>
+    </string-array>
+    <string-array name="watak_traits_GARUDA">
+        <item>Teguh</item>
+        <item>Tangguh</item>
+        <item>Berdedikasi</item>
+    </string-array>
+    <string-array name="watak_traits_LION">
+        <item>Berani</item>
+        <item>Bersemangat</item>
+        <item>Penuh tenaga</item>
+    </string-array>
+    <string-array name="watak_traits_OWL">
+        <item>Tenang</item>
+        <item>Peka</item>
+        <item>Betah malam</item>
+    </string-array>
+    <string-array name="watak_traits_ROOSTER">
+        <item>Rajin</item>
+        <item>Ceria</item>
+        <item>Bangun pagi</item>
+    </string-array>
+    <string-array name="watak_traits_TURTLE">
+        <item>Tekun</item>
+        <item>Sabar</item>
+        <item>Konsisten</item>
+    </string-array>
+</resources>
