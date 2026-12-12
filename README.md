@@ -16,9 +16,11 @@ APK tidak berisi project Android Studio, file Gradle asli, atau source Kotlin/Ja
 
 Video `res/raw/neiro_home_loading.mp4` dari APK sumber berdurasi tepat 9 detik. Source hasil dekode mempertahankan file dan alur `VideoSplashActivity` yang menjalankannya. Perubahan penghapusan animasi headset Auvalys, Google Login Android, pembaruan poster Titik Temu, dan pengujian fitur musik belum dilakukan pada baseline ini.
 
-Build ulang dengan Apktool berhasil menghasilkan APK **unsigned** pada lingkungan kerja. APK belum diuji dengan instalasi/perangkat Android. Kunci signing asli tidak tersedia; APK hasil build tidak dapat menggantikan instalasi lama tanpa kunci signing yang sama.
+Run GitHub Actions [49019579355](https://github.com/dimasaja72/Neiro-yogami/actions/runs/49019579355) berhasil membangun APK unsigned dari commit `fde0fba747d6380c760e67b7a202faee835d5d67`. Artifact tersebut telah diunduh, diperiksa, disejajarkan dengan `zipalign`, lalu ditandatangani lokal memakai keystore baru. Keystore tidak disimpan di GitHub.
 
-Workflow [GitHub Actions](.github/workflows/android-apk-build.yml) membangun baseline dari source repository dan menyimpan APK unsigned sebagai artifact. Signing tidak dilakukan di workflow agar private key tidak disimpan di GitHub.
+APK signed memiliki package `com.neiro.music`, versi `0.2.5` (version code `5`), dan SHA-256 `02b5821b7ad61ac4de5b9c2e53e45664213c4ea731150c5d187c5e31052c009d`. Sertifikat signing baru berbeda dari tanda tangan aplikasi lama, sehingga instalasi lama mungkin perlu dihapus sebelum memasang APK ini. APK belum diuji pada perangkat Android.
+
+Workflow [GitHub Actions](.github/workflows/android-apk-build.yml) membangun baseline dari source repository dan menyimpan APK unsigned sebagai artifact. Signing dilakukan lokal agar private key tetap di luar GitHub.
 
 ## Backend
 

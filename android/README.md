@@ -20,16 +20,22 @@ Gunakan Apktool 2.12.x dengan AAPT2 yang cocok dengan OS/arsitektur. Dari root r
 apktool b android/recovered -o build/Neiro-recovered-unsigned.apk
 ```
 
-APK yang dihasilkan Apktool belum ditandatangani. Untuk instalasi di perangkat, APK harus ditandatangani. Kunci signing asli tidak tersedia di repository ini. Tanpa kunci itu, update in-place atas instalasi yang ada tidak dapat dijamin.
+Run GitHub Actions [49019579355](https://github.com/dimasaja72/Neiro-yogami/actions/runs/49019579355) berhasil pada commit `fde0fba747d6380c760e67b7a202faee835d5d67`. APK unsigned dari artifact diperiksa, disejajarkan dengan `zipalign`, lalu ditandatangani lokal menggunakan keystore baru. `apksigner verify` dan `zipalign -c -v 4` lulus. Fingerprint sertifikat SHA-1 adalah `A7:67:37:A3:BB:05:8F:D0:63:59:F4:7A:B3:AE:EA:1D:BF:C5:FD:33`; SHA-256 adalah `89:C3:F2:BB:5F:8E:BC:AC:C4:F6:46:9C:20:B4:68:88:59:17:94:B2:6B:24:ED:A4:DE:FB:C6:39:F0:8B:DA:EE`.
 
-Build ulang baseline berhasil pada sandbox ARM64 dengan Apktool 2.12.1 dan AAPT2 ARM64 resmi. Build tersebut bukan bukti uji instalasi atau uji runtime pada perangkat Android.
+Keystore baru tidak cocok dengan sertifikat versi aplikasi lama. Untuk pemasangan bersih, hapus aplikasi bertanda tangan berbeda terlebih dahulu. APK belum diuji melalui instalasi atau runtime pada perangkat Android.
 
 ### Build melalui GitHub Actions
 
 Di repository, buka **Actions → Build recovered NEIRO APK → Run workflow**. Workflow memakai Apktool 2.12.1 resmi dan mengunggah APK hasil build sebagai artifact selama 14 hari. Build otomatis juga berjalan saat source Apktool atau workflow berubah di `main`.
 
-Artifact dari workflow belum ditandatangani. Signing key tidak disimpan di source maupun workflow. Build ini hanya mereproduksi baseline APK; belum menambahkan Google Login atau perubahan poster.
+Workflow mengunggah artifact APK unsigned selama 14 hari. Artifact run `49019579355` kemudian ditandatangani lokal; private key dan password tidak disimpan di repository maupun workflow. Build ini hanya mereproduksi baseline APK; belum menambahkan Google Login atau perubahan poster.
 
 ## Status fitur aplikasi
 
 Baseline hasil dekompilasi mempertahankan video loading 9 detik dan kode aplikasi yang terdapat dalam APK. Belum ada modifikasi pada animasi headset, halaman Google Login, poster Titik Temu, atau sistem musik. Integrasi Firebase Android memerlukan source/build project yang dapat diedit dan diuji; baseline Smali belum mencakup perubahan itu.
+
+## Referensi toolchain
+
+- Rilis resmi [Apktool 2.12.1](https://github.com/iBotPeaches/Apktool/releases/tag/v2.12.1) menyediakan JAR yang diunduh workflow. SHA-256 yang diverifikasi adalah `66cf4524a4a45a7f56567d08b2c9b6ec237bcdd78cee69fd4a59c8a0243aeafa`.
+- Dokumentasi resmi [Android AAPT2](https://developer.android.com/tools/aapt2) menjelaskan AAPT2 sebagai compiler/linker resource Android dan menyatakan hasil link belum berisi DEX atau signature.
+- [actions/upload-artifact v7.0.2](https://github.com/actions/upload-artifact/releases/tag/v7.0.2) dipakai untuk mengunggah artifact workflow dengan runtime Node.js 24.
