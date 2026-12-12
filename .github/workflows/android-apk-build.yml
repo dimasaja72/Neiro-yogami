@@ -51,7 +51,7 @@ jobs:
           test -s "$RUNNER_TEMP/neiro-output/Neiro-recovered-unsigned.apk"
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: Neiro-recovered-unsigned-${{ github.sha }}
           path: ${{ runner.temp }}/neiro-output/Neiro-recovered-unsigned.apk
