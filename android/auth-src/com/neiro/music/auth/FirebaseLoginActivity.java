@@ -153,7 +153,7 @@ public final class FirebaseLoginActivity extends Activity {
 
     private void requestGoogleToken(Account account) {
         AccountManager.get(this).getAuthToken(account, SCOPES, null, this,
-                new AccountManagerCallback<>() {
+                new AccountManagerCallback<Bundle>() {
                     @Override public void run(AccountManagerFuture<Bundle> future) {
                         try {
                             Bundle result = future.getResult();
