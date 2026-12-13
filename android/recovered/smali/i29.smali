@@ -278,13 +278,17 @@
 
     move-result-object v0
 
-    if-eqz v0, :cond_room_auth_required
+    if-eqz v0, :cond_room_login_required
 
     invoke-virtual {v0}, Ljava/lang/String;->isEmpty()Z
 
     move-result v0
 
-    if-nez v0, :cond_room_auth_required
+    if-nez v0, :cond_room_login_required
+
+    goto :cond_room_action
+
+    :cond_room_login_required
 
     new-instance v0, Landroid/content/Intent;
 
@@ -306,7 +310,7 @@
 
     return-object v4
 
-    :cond_room_auth_required
+    :cond_room_action
 
     iget-object p1, p0, Li29;->Z:Landroid/content/Context;
 
