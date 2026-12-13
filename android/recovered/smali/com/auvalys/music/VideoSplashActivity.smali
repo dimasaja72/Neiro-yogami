@@ -58,31 +58,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_guest_check
-
-    goto :cond_home
-
-    :cond_guest_check
-
-    const-string v0, "neiro_firebase_auth"
-
-    const/4 v1, 0x0
-
-    invoke-virtual {p0, v0, v1}, Landroid/app/Activity;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
-
-    move-result-object v2
-
-    const-string v0, "guest_mode"
-
-    const/4 v1, 0x0
-
-    invoke-interface {v2, v0, v1}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_login
-
-    goto :cond_home
+    if-eqz v0, :cond_home
 
     :cond_login
 
