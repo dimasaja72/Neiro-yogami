@@ -28,9 +28,20 @@ source = '''package com.neiro.music.auth;\n\nfinal class FirebaseConfig {\n  sta
 pathlib.Path(sys.argv[2]).write_text(source)
 PY
 
+python3 - "$OUT_DIR/ApiConfig.java" <<'PY'
+import os, pathlib, sys
+base_url = os.environ.get("NEIRO_API_BASE_URL", "https://srv.auvalys.id").strip().rstrip("/")
+if not base_url.startswith("https://"):
+    raise SystemExit("NEIRO_API_BASE_URL must use HTTPS")
+source = '''package com.neiro.music.auth;\n\nfinal class ApiConfig {\n  static final String BASE_URL = "%s";\n  private ApiConfig() {}\n}\n''' % base_url.replace('\\', '\\\\').replace('"', '\\"')
+pathlib.Path(sys.argv[1]).write_text(source)
+PY
+
 javac --release 8 -encoding UTF-8 -classpath "$ANDROID_JAR" -d "$OUT_DIR/classes" \
   "$ROOT/android/auth-src/com/neiro/music/auth/FirebaseLoginActivity.java" \
-  "$OUT_DIR/FirebaseConfig.java"
+  "$ROOT/android/auth-src/com/neiro/music/auth/NeiroSession.java" \
+  "$OUT_DIR/FirebaseConfig.java" \
+  "$OUT_DIR/ApiConfig.java"
 "$D8" --lib "$ANDROID_JAR" --min-api 26 --output "$OUT_DIR/dex" \
   $(find "$OUT_DIR/classes" -name '*.class' -print | sort)
 test -s "$OUT_DIR/dex/classes.dex"

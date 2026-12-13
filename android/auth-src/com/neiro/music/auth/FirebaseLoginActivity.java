@@ -235,6 +235,7 @@ public final class FirebaseLoginActivity extends Activity {
                                 .remove("display_name")
                                 .putBoolean(GUEST_MODE, false)
                                 .apply();
+                        NeiroSession.clear(this);
                         main.post(() -> setBusy(false, "Sesi Google lama sudah tidak berlaku. Silakan login kembali."));
                         return;
                     }
@@ -250,7 +251,7 @@ public final class FirebaseLoginActivity extends Activity {
                         .putString(REFRESH_TOKEN, refreshedToken)
                         .putString("id_token", idToken)
                         .apply();
-                main.post(this::openHome);
+                exchangeFirebaseSession(idToken, false);
             } catch (Exception error) {
                 main.post(() -> setBusy(false, friendly(error)));
             } finally {
@@ -297,13 +298,44 @@ public final class FirebaseLoginActivity extends Activity {
                         .putString("display_name", json.optString("displayName", json.optString("email", "Akun Google")))
                         .putBoolean(GUEST_MODE, false)
                         .apply();
-                main.post(this::showMusicChoice);
+                exchangeFirebaseSession(idToken, true);
             } catch (Exception error) {
                 main.post(() -> setBusy(false, friendly(error)));
             } finally {
                 if (connection != null) connection.disconnect();
             }
         });
+    }
+
+    /** Exchange the Firebase ID token for the opaque NEIRO session used by account/room/temu APIs. */
+    private void exchangeFirebaseSession(String firebaseIdToken, boolean showChoice) throws Exception {
+        HttpURLConnection connection = null;
+        try {
+            URL endpoint = new URL(ApiConfig.BASE_URL + "/v1/auth/firebase/session");
+            connection = (HttpURLConnection) endpoint.openConnection();
+            connection.setRequestMethod("POST");
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(15000);
+            connection.setRequestProperty("Authorization", "Bearer " + firebaseIdToken);
+            connection.setRequestProperty("Accept", "application/json");
+            int code = connection.getResponseCode();
+            InputStream stream = code >= 200 && code < 300 ? connection.getInputStream() : connection.getErrorStream();
+            JSONObject json = new JSONObject(readAll(stream));
+            if (code < 200 || code >= 300) {
+                JSONObject error = json.optJSONObject("error");
+                String message = error == null ? "Server akun NEIRO belum tersedia." : error.optString("message", "Server akun NEIRO menolak login.");
+                throw new IllegalStateException("NEIRO_SESSION: " + message);
+            }
+            JSONObject session = json.optJSONObject("session");
+            String token = session == null ? "" : session.optString("token", "");
+            String expiresAt = session == null ? "" : session.optString("expiresAt", "");
+            JSONObject account = json.optJSONObject("account");
+            if (token.isEmpty() || account == null) throw new IllegalStateException("Server akun NEIRO tidak mengembalikan sesi lengkap.");
+            NeiroSession.save(this, token, expiresAt, account.toString());
+            main.post(showChoice ? this::showMusicChoice : this::openHome);
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
     }
 
     private String readAll(InputStream stream) throws Exception {
@@ -324,6 +356,7 @@ public final class FirebaseLoginActivity extends Activity {
         if (message.contains("SERVICE_DISABLED") || message.contains("OPERATION_NOT_ALLOWED")) return "Google Sign-In belum diaktifkan di Firebase Authentication.";
         if (message.contains("INVALID_REFRESH_TOKEN") || message.contains("TOKEN_EXPIRED") || message.contains("USER_DISABLED")) return "Sesi Google lama sudah tidak berlaku. Login kembali dengan akun Google.";
         if (message.contains("API_KEY_INVALID") || message.contains("CONFIGURATION_NOT_FOUND")) return "Konfigurasi Firebase belum cocok untuk aplikasi ini.";
+        if (message.contains("NEIRO_SESSION")) return "Login Google berhasil, tetapi server akun NEIRO belum aktif atau tidak dapat dihubungi.";
         if (message.contains("INVALID_IDP_RESPONSE") || message.contains("INVALID_LOGIN_CREDENTIALS")) return "Google menolak token login. Pilih akun lagi; jika tetap gagal, periksa provider Google dan SHA-1 aplikasi di Firebase.";
         return "Login gagal: " + message;
     }
