@@ -135,12 +135,45 @@
 .end method
 
 .method protected onCreate(Landroid/os/Bundle;)V
-    .locals 0
+    .locals 6
 
     invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
 
-    # Skip the old headset/video splash. Authentication and home routing remain in openMain().
-    invoke-direct {p0}, Lcom/auvalys/music/VideoSplashActivity;->openMain()V
+    new-instance v0, Landroid/widget/FrameLayout;
+
+    invoke-direct {v0, p0}, Landroid/widget/FrameLayout;-><init>(Landroid/content/Context;)V
+
+    const/high16 v1, -0x1000000
+
+    invoke-virtual {v0, v1}, Landroid/widget/FrameLayout;->setBackgroundColor(I)V
+
+    new-instance v1, Landroid/view/TextureView;
+
+    invoke-direct {v1, p0}, Landroid/view/TextureView;-><init>(Landroid/content/Context;)V
+
+    iput-object v1, p0, Lcom/auvalys/music/VideoSplashActivity;->a:Landroid/view/TextureView;
+
+    invoke-virtual {v1, p0}, Landroid/view/TextureView;->setSurfaceTextureListener(Landroid/view/TextureView$SurfaceTextureListener;)V
+
+    invoke-virtual {p0}, Landroid/app/Activity;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+
+    move-result-object v2
+
+    iget v2, v2, Landroid/util/DisplayMetrics;->widthPixels:I
+
+    new-instance v3, Landroid/widget/FrameLayout$LayoutParams;
+
+    const/16 v4, 0x11
+
+    invoke-direct {v3, v2, v2, v4}, Landroid/widget/FrameLayout$LayoutParams;-><init>(III)V
+
+    invoke-virtual {v0, v1, v3}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    invoke-virtual {p0, v0}, Landroid/app/Activity;->setContentView(Landroid/view/View;)V
 
     return-void
 .end method

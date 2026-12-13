@@ -49,3 +49,10 @@ APK sumber tidak memuat Firebase Auth/Google Sign-In SDK Android maupun project 
 - [Rilis Apktool 2.12.1](https://github.com/iBotPeaches/Apktool/releases/tag/v2.12.1); SHA-256 JAR yang diverifikasi workflow adalah `66cf4524a4a45a7f56567d08b2c9b6ec237bcdd78cee69fd4a59c8a0243aeafa`.
 - [Dokumentasi Android AAPT2](https://developer.android.com/tools/aapt2).
 - [Rilis actions/upload-artifact v7.0.2](https://github.com/actions/upload-artifact/releases/tag/v7.0.2), menggunakan runtime Node.js 24.
+
+
+## Perbaikan source 2026-12-13
+
+- Splash 9 detik dipulihkan pada `VideoSplashActivity` tanpa mengubah routing login/home yang sudah ada. Klipnya menampilkan ikon aplikasi NEIRO, bukan animasi/logo lama.
+- Semua activity-alias launcher memakai ikon NEIRO yang sama.
+- Login Google saat ini masih hanya membuat sesi Firebase lokal. Server `/v1/auth/firebase/session` belum dikonsumsi oleh Android dan belum ada handler API untuk `/v1/rooms` maupun `/v1/temu`; playlist cloud juga belum diimplementasikan. Karena repo tidak memuat source aplikasi Android asli (kebanyakan berupa APK decompiled/Smali), fitur tersebut tidak dapat dinyatakan selesai hanya dari perubahan splash atau login UI.

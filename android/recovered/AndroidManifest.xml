@@ -88,55 +88,55 @@
         </activity>
         <activity android:exported="true" android:name="com.auvalys.music.VideoSplashActivity" android:theme="@style/Theme.Auvalys"/>
         <activity android:exported="false" android:name="com.neiro.music.auth.FirebaseLoginActivity" android:theme="@style/Theme.Auvalys"/>
-        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/auv_icon_plain" android:label="@string/brand_name" android:name="com.auvalys.music.LauncherDefaultPlain" android:roundIcon="@mipmap/auv_icon_plain" android:targetActivity="com.auvalys.music.VideoSplashActivity">
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@drawable/neiro_launcher" android:label="@string/brand_name" android:name="com.auvalys.music.LauncherDefaultPlain" android:roundIcon="@drawable/neiro_launcher" android:targetActivity="com.auvalys.music.VideoSplashActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
-        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/tempo_presto" android:label="@string/brand_name" android:name="com.auvalys.music.IkonPresto" android:roundIcon="@mipmap/tempo_presto" android:targetActivity="com.auvalys.music.VideoSplashActivity">
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@drawable/neiro_launcher" android:label="@string/brand_name" android:name="com.auvalys.music.IkonPresto" android:roundIcon="@drawable/neiro_launcher" android:targetActivity="com.auvalys.music.VideoSplashActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
-        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/tempo_vivace" android:label="@string/brand_name" android:name="com.auvalys.music.IkonVivace" android:roundIcon="@mipmap/tempo_vivace" android:targetActivity="com.auvalys.music.VideoSplashActivity">
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@drawable/neiro_launcher" android:label="@string/brand_name" android:name="com.auvalys.music.IkonVivace" android:roundIcon="@drawable/neiro_launcher" android:targetActivity="com.auvalys.music.VideoSplashActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
-        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/tempo_allegro" android:label="@string/brand_name" android:name="com.auvalys.music.IkonAllegro" android:roundIcon="@mipmap/tempo_allegro" android:targetActivity="com.auvalys.music.VideoSplashActivity">
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@drawable/neiro_launcher" android:label="@string/brand_name" android:name="com.auvalys.music.IkonAllegro" android:roundIcon="@drawable/neiro_launcher" android:targetActivity="com.auvalys.music.VideoSplashActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
-        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/tempo_allegretto" android:label="@string/brand_name" android:name="com.auvalys.music.IkonAllegretto" android:roundIcon="@mipmap/tempo_allegretto" android:targetActivity="com.auvalys.music.VideoSplashActivity">
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@drawable/neiro_launcher" android:label="@string/brand_name" android:name="com.auvalys.music.IkonAllegretto" android:roundIcon="@drawable/neiro_launcher" android:targetActivity="com.auvalys.music.VideoSplashActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
-        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/tempo_moderato" android:label="@string/brand_name" android:name="com.auvalys.music.IkonModerato" android:roundIcon="@mipmap/tempo_moderato" android:targetActivity="com.auvalys.music.VideoSplashActivity">
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@drawable/neiro_launcher" android:label="@string/brand_name" android:name="com.auvalys.music.IkonModerato" android:roundIcon="@drawable/neiro_launcher" android:targetActivity="com.auvalys.music.VideoSplashActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
-        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/tempo_andante" android:label="@string/brand_name" android:name="com.auvalys.music.IkonAndante" android:roundIcon="@mipmap/tempo_andante" android:targetActivity="com.auvalys.music.VideoSplashActivity">
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@drawable/neiro_launcher" android:label="@string/brand_name" android:name="com.auvalys.music.IkonAndante" android:roundIcon="@drawable/neiro_launcher" android:targetActivity="com.auvalys.music.VideoSplashActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
-        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/tempo_largo" android:label="@string/brand_name" android:name="com.auvalys.music.IkonLargo" android:roundIcon="@mipmap/tempo_largo" android:targetActivity="com.auvalys.music.VideoSplashActivity">
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@drawable/neiro_launcher" android:label="@string/brand_name" android:name="com.auvalys.music.IkonLargo" android:roundIcon="@drawable/neiro_launcher" android:targetActivity="com.auvalys.music.VideoSplashActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
-        <activity-alias android:enabled="true" android:exported="true" android:icon="@mipmap/auv_icon" android:label="@string/brand_name" android:name="com.auvalys.music.LauncherDefault" android:roundIcon="@mipmap/auv_icon" android:targetActivity="com.auvalys.music.VideoSplashActivity">
+        <activity-alias android:enabled="true" android:exported="true" android:icon="@drawable/neiro_launcher" android:label="@string/brand_name" android:name="com.auvalys.music.LauncherDefault" android:roundIcon="@drawable/neiro_launcher" android:targetActivity="com.auvalys.music.VideoSplashActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
