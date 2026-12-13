@@ -260,7 +260,48 @@
     .line 125
     if-eqz v3, :cond_a
 
-    .line 127
+    iget-object p1, p0, Li29;->Z:Landroid/content/Context;
+
+    const-string v0, "neiro_firebase_auth"
+
+    const/4 v1, 0x0
+
+    invoke-virtual {p1, v0, v1}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    const-string v1, "guest_mode"
+
+    const/4 v2, 0x0
+
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_room_auth_required
+
+    new-instance v0, Landroid/content/Intent;
+
+    const-class v1, Lcom/neiro/music/auth/FirebaseLoginActivity;
+
+    invoke-direct {v0, p1, v1}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+
+    const/high16 v1, 0x10000000
+
+    invoke-virtual {v0, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
+
+    const-string v1, "login_reason"
+
+    const-string v2, "Fitur Dengar Bersama memerlukan login akun Google."
+
+    invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+
+    invoke-virtual {p1, v0}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+
+    return-object v4
+
+    :cond_room_auth_required
+
     iget-object p1, p0, Li29;->Z:Landroid/content/Context;
 
     .line 129

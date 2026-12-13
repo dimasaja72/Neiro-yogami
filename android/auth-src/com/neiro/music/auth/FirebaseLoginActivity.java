@@ -40,6 +40,7 @@ public final class FirebaseLoginActivity extends Activity {
     private static final int REQUEST_ACCOUNT = 701;
     private static final String PREFS = "neiro_firebase_auth";
     private static final String REFRESH_TOKEN = "refresh_token";
+    private static final String GUEST_MODE = "guest_mode";
     private static final String SCOPES = "oauth2:https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile";
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -72,9 +73,7 @@ public final class FirebaseLoginActivity extends Activity {
         root.setBackgroundColor(Color.rgb(8, 9, 12));
 
         ImageView logo = new ImageView(this);
-        int logoId = getResources().getIdentifier("neiro_logo_main", "drawable", getPackageName());
-        if (logoId == 0) logoId = getResources().getIdentifier("neiro_logo_main_img", "drawable", getPackageName());
-        if (logoId != 0) logo.setImageResource(logoId);
+        logo.setImageResource(0x7f0700b0);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         logo.setContentDescription("Logo NEIRO MUSIC");
         GradientDrawable logoFrame = new GradientDrawable();
@@ -86,7 +85,7 @@ public final class FirebaseLoginActivity extends Activity {
         root.addView(logo, new LinearLayout.LayoutParams(dp(132), dp(132)));
 
         TextView title = new TextView(this);
-        title.setText("Masuk ke NEIRO MUSIC");
+        title.setText("Selamat datang di NEIRO");
         title.setTextColor(Color.WHITE);
         title.setTextSize(24);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
@@ -96,7 +95,7 @@ public final class FirebaseLoginActivity extends Activity {
         root.addView(title, titleParams);
 
         TextView description = new TextView(this);
-        description.setText("Login Google ini hanya untuk akun NEIRO MUSIC. Login YouTube dan YouTube Music tidak berubah.");
+        description.setText("Jangan lupa login akun Google untuk menggunakan fitur NEIRO. Kamu tetap bisa melewati login untuk masuk ke beranda dan mendengarkan musik. Fitur Dengar Bersama memerlukan akun Google.");
         description.setTextColor(Color.rgb(184, 188, 198));
         description.setTextSize(15);
         description.setGravity(Gravity.CENTER);
@@ -105,18 +104,15 @@ public final class FirebaseLoginActivity extends Activity {
         root.addView(description, descParams);
 
         signIn = new Button(this);
-        signIn.setText("Lanjutkan dengan Google");
+        signIn.setText("Login dengan Google");
         signIn.setTextColor(Color.WHITE);
         signIn.setTextSize(16);
         signIn.setAllCaps(false);
         signIn.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        int googleIconId = getResources().getIdentifier("ic_google_g", "drawable", getPackageName());
-        if (googleIconId != 0) {
-            Drawable googleIcon = getDrawable(googleIconId).mutate();
-            googleIcon.setTint(Color.WHITE);
-            signIn.setCompoundDrawablesRelativeWithIntrinsicBounds(googleIcon, null, null, null);
-            signIn.setCompoundDrawablePadding(dp(12));
-        }
+        Drawable googleIcon = getDrawable(0x7f070010).mutate();
+        googleIcon.setTint(Color.WHITE);
+        signIn.setCompoundDrawablesRelativeWithIntrinsicBounds(googleIcon, null, null, null);
+        signIn.setCompoundDrawablePadding(dp(12));
         GradientDrawable buttonBg = new GradientDrawable();
         buttonBg.setColor(Color.rgb(8, 9, 12));
         buttonBg.setCornerRadius(dp(14));
@@ -125,6 +121,18 @@ public final class FirebaseLoginActivity extends Activity {
         LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(-1, dp(54));
         buttonParams.topMargin = dp(30);
         root.addView(signIn, buttonParams);
+
+        TextView skip = new TextView(this);
+        skip.setText("Lewati — masuk tanpa login");
+        skip.setTextColor(Color.rgb(220, 222, 228));
+        skip.setTextSize(15);
+        skip.setGravity(Gravity.CENTER);
+        skip.setPadding(dp(16), dp(12), dp(16), dp(12));
+        skip.setClickable(true);
+        skip.setFocusable(true);
+        LinearLayout.LayoutParams skipParams = new LinearLayout.LayoutParams(-1, -2);
+        skipParams.topMargin = dp(4);
+        root.addView(skip, skipParams);
 
         progress = new ProgressBar(this);
         progress.setVisibility(View.GONE);
@@ -139,9 +147,19 @@ public final class FirebaseLoginActivity extends Activity {
         LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(-1, -2);
         statusParams.topMargin = dp(12);
         root.addView(status, statusParams);
+        String loginReason = getIntent().getStringExtra("login_reason");
+        if (loginReason != null && !loginReason.isEmpty()) status.setText(loginReason);
 
         signIn.setOnClickListener(v -> chooseGoogleAccount());
+        skip.setOnClickListener(v -> enterGuestMode());
         setContentView(root);
+    }
+
+    private void enterGuestMode() {
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putBoolean(GUEST_MODE, true)
+                .apply();
+        openHome();
     }
 
     private void chooseGoogleAccount() {
@@ -219,6 +237,7 @@ public final class FirebaseLoginActivity extends Activity {
                         .putString(REFRESH_TOKEN, refreshToken)
                         .putString("id_token", idToken)
                         .putString("email", json.optString("email", ""))
+                        .putBoolean(GUEST_MODE, false)
                         .apply();
                 main.post(this::openHome);
             } catch (Exception error) {
@@ -242,6 +261,7 @@ public final class FirebaseLoginActivity extends Activity {
     private String friendly(Exception error) {
         String message = error.getMessage();
         if (message == null || message.isEmpty()) return "Login gagal. Periksa koneksi dan coba lagi.";
+        if (message.equalsIgnoreCase("ERROR") || message.contains("AuthenticatorException")) return "Login Google belum dikonfigurasi untuk aplikasi ini. Firebase/Google Cloud perlu mendaftarkan package com.neiro.music dan SHA-1 sertifikat aplikasi, serta mengaktifkan Google Sign-In.";
         if (message.contains("UnregisteredOnApiConsole")) return "Google belum mendaftarkan package/sertifikat aplikasi ini. Firebase/Google Cloud harus menambahkan SHA-1 aplikasi dan mengaktifkan Google Sign-In.";
         if (message.contains("SERVICE_DISABLED") || message.contains("OPERATION_NOT_ALLOWED")) return "Google Sign-In belum diaktifkan di Firebase Authentication.";
         if (message.contains("API_KEY_INVALID") || message.contains("CONFIGURATION_NOT_FOUND")) return "Konfigurasi Firebase belum cocok untuk aplikasi ini.";
