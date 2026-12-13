@@ -81,23 +81,36 @@ jobs:
 
       - name: Align and sign APK for installation
         shell: bash
+        env:
+          NEIRO_SIGNING_KEY_BASE64: ${{ secrets.NEIRO_SIGNING_KEY_BASE64 }}
+          NEIRO_SIGNING_PASSWORD: ${{ secrets.NEIRO_SIGNING_PASSWORD }}
         run: |
           set -euo pipefail
           BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
           INPUT="$RUNNER_TEMP/neiro-output/Neiro-Music-unsigned.apk"
           ALIGNED="$RUNNER_TEMP/neiro-output/Neiro-Music-aligned.apk"
           SIGNED="$RUNNER_TEMP/neiro-output/Neiro-Music.apk"
-          STOREPASS="$(openssl rand -hex 24)"
-          keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/neiro-release.jks" \
-            -storepass "$STOREPASS" -keypass "$STOREPASS" -alias neiro-music \
-            -dname 'CN=NEIRO MUSIC, OU=Android, O=NEIRO, C=ID' -keyalg RSA -keysize 2048 -validity 10000
+          KEYSTORE="$RUNNER_TEMP/neiro-release.jks"
+          if [[ -n "$NEIRO_SIGNING_KEY_BASE64" && -n "$NEIRO_SIGNING_PASSWORD" ]]; then
+            printf '%s' "$NEIRO_SIGNING_KEY_BASE64" | base64 --decode > "$KEYSTORE"
+            STOREPASS="$NEIRO_SIGNING_PASSWORD"
+            echo 'Using persistent NEIRO release signing key.'
+          else
+            STOREPASS="$(openssl rand -hex 24)"
+            keytool -genkeypair -noprompt -keystore "$KEYSTORE" \
+              -storepass "$STOREPASS" -keypass "$STOREPASS" -alias neiro-music \
+              -dname 'CN=NEIRO MUSIC, OU=Android, O=NEIRO, C=ID' -keyalg RSA -keysize 2048 -validity 10000
+            echo '::warning::Signing key is temporary. Configure NEIRO_SIGNING_KEY_BASE64 and NEIRO_SIGNING_PASSWORD repository secrets to keep the same APK signature across builds.'
+          fi
           "$BUILD_TOOLS/zipalign" -f 4 "$INPUT" "$ALIGNED"
-          "$BUILD_TOOLS/apksigner" sign --ks "$RUNNER_TEMP/neiro-release.jks" \
+          "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" \
             --ks-key-alias neiro-music --ks-pass "pass:$STOREPASS" --key-pass "pass:$STOREPASS" \
             --out "$SIGNED" "$ALIGNED"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$SIGNED"
+          CERT_SHA1="$(keytool -exportcert -alias neiro-music -keystore "$KEYSTORE" -storepass "$STOREPASS" | sha1sum | awk '{print toupper($1)}' | sed 's/../&:/g; s/:$//')"
+          echo "Firebase/Google Android OAuth SHA-1: $CERT_SHA1"
           "$BUILD_TOOLS/zipalign" -c -v 4 "$SIGNED"
-          rm -f "$INPUT" "$ALIGNED" "$RUNNER_TEMP/neiro-release.jks"
+          rm -f "$INPUT" "$ALIGNED" "$KEYSTORE"
 
       - name: Upload installable APK artifact
         uses: actions/upload-artifact@v7.0.2

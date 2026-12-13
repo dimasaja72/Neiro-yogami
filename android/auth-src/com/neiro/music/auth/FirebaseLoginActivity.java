@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -72,8 +73,16 @@ public final class FirebaseLoginActivity extends Activity {
 
         ImageView logo = new ImageView(this);
         int logoId = getResources().getIdentifier("neiro_logo_main", "drawable", getPackageName());
+        if (logoId == 0) logoId = getResources().getIdentifier("neiro_logo_main_img", "drawable", getPackageName());
         if (logoId != 0) logo.setImageResource(logoId);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        logo.setContentDescription("Logo NEIRO MUSIC");
+        GradientDrawable logoFrame = new GradientDrawable();
+        logoFrame.setColor(Color.rgb(18, 20, 25));
+        logoFrame.setCornerRadius(dp(18));
+        logoFrame.setStroke(dp(1), Color.rgb(54, 57, 65));
+        logo.setBackground(logoFrame);
+        logo.setPadding(dp(8), dp(8), dp(8), dp(8));
         root.addView(logo, new LinearLayout.LayoutParams(dp(132), dp(132)));
 
         TextView title = new TextView(this);
@@ -97,13 +106,21 @@ public final class FirebaseLoginActivity extends Activity {
 
         signIn = new Button(this);
         signIn.setText("Lanjutkan dengan Google");
-        signIn.setTextColor(Color.rgb(18, 20, 24));
+        signIn.setTextColor(Color.WHITE);
         signIn.setTextSize(16);
         signIn.setAllCaps(false);
         signIn.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        int googleIconId = getResources().getIdentifier("ic_google_g", "drawable", getPackageName());
+        if (googleIconId != 0) {
+            Drawable googleIcon = getDrawable(googleIconId).mutate();
+            googleIcon.setTint(Color.WHITE);
+            signIn.setCompoundDrawablesRelativeWithIntrinsicBounds(googleIcon, null, null, null);
+            signIn.setCompoundDrawablePadding(dp(12));
+        }
         GradientDrawable buttonBg = new GradientDrawable();
-        buttonBg.setColor(Color.WHITE);
+        buttonBg.setColor(Color.rgb(8, 9, 12));
         buttonBg.setCornerRadius(dp(14));
+        buttonBg.setStroke(dp(1), Color.rgb(82, 85, 94));
         signIn.setBackground(buttonBg);
         LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(-1, dp(54));
         buttonParams.topMargin = dp(30);
@@ -225,6 +242,7 @@ public final class FirebaseLoginActivity extends Activity {
     private String friendly(Exception error) {
         String message = error.getMessage();
         if (message == null || message.isEmpty()) return "Login gagal. Periksa koneksi dan coba lagi.";
+        if (message.contains("UnregisteredOnApiConsole")) return "Google belum mendaftarkan package/sertifikat aplikasi ini. Firebase/Google Cloud harus menambahkan SHA-1 aplikasi dan mengaktifkan Google Sign-In.";
         if (message.contains("SERVICE_DISABLED") || message.contains("OPERATION_NOT_ALLOWED")) return "Google Sign-In belum diaktifkan di Firebase Authentication.";
         if (message.contains("API_KEY_INVALID") || message.contains("CONFIGURATION_NOT_FOUND")) return "Konfigurasi Firebase belum cocok untuk aplikasi ini.";
         return "Login gagal: " + message;
