@@ -237,9 +237,10 @@ public final class FirebaseLoginActivity extends Activity {
                         .putString(REFRESH_TOKEN, refreshToken)
                         .putString("id_token", idToken)
                         .putString("email", json.optString("email", ""))
+                        .putString("display_name", json.optString("displayName", json.optString("email", "Akun Google")))
                         .putBoolean(GUEST_MODE, false)
                         .apply();
-                main.post(this::openHome);
+                main.post(this::showMusicChoice);
             } catch (Exception error) {
                 main.post(() -> setBusy(false, friendly(error)));
             } finally {
@@ -283,6 +284,60 @@ public final class FirebaseLoginActivity extends Activity {
         home.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
         startActivity(home);
         finish();
+    }
+
+    /** Google login authenticates NEIRO first; YouTube Music remains an optional next step. */
+    private void showMusicChoice() {
+        if (finishing || isFinishing()) return;
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setGravity(Gravity.CENTER);
+        root.setPadding(dp(28), dp(28), dp(28), dp(28));
+        root.setBackgroundColor(Color.rgb(8, 9, 12));
+
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(0x7f0700b0);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        logo.setContentDescription("Logo NEIRO MUSIC");
+        root.addView(logo, new LinearLayout.LayoutParams(dp(112), dp(112)));
+
+        TextView title = new TextView(this);
+        title.setText("Akun NEIRO berhasil terhubung");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(22);
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        title.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-1, -2);
+        titleParams.topMargin = dp(20);
+        root.addView(title, titleParams);
+
+        TextView description = new TextView(this);
+        description.setText("Hubungkan YouTube Music sekarang, atau lewati dan langsung masuk ke beranda NEIRO.");
+        description.setTextColor(Color.rgb(184, 188, 198));
+        description.setTextSize(15);
+        description.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams descParams = new LinearLayout.LayoutParams(-1, -2);
+        descParams.topMargin = dp(12);
+        root.addView(description, descParams);
+
+        Button youtube = new Button(this);
+        youtube.setText("Lanjut dengan YouTube Music");
+        youtube.setAllCaps(false);
+        youtube.setTextColor(Color.WHITE);
+        youtube.setOnClickListener(v -> openHome());
+        LinearLayout.LayoutParams ytmParams = new LinearLayout.LayoutParams(-1, dp(54));
+        ytmParams.topMargin = dp(28);
+        root.addView(youtube, ytmParams);
+
+        TextView skip = new TextView(this);
+        skip.setText("Lewati");
+        skip.setTextColor(Color.rgb(220, 222, 228));
+        skip.setTextSize(15);
+        skip.setGravity(Gravity.CENTER);
+        skip.setPadding(dp(16), dp(12), dp(16), dp(12));
+        skip.setOnClickListener(v -> openHome());
+        root.addView(skip, new LinearLayout.LayoutParams(-1, -2));
+        setContentView(root);
     }
 
     private int dp(float value) { return (int) (value * getResources().getDisplayMetrics().density + 0.5f); }
