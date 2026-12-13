@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "887014748929-3c2v55k3s9n9m4qkt54ukumpctkka0sl.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.neiro.music",
+            "certificate_hash": "f92a03c94349f09fa2b004b206b947c4c43eece5"
+          }
+        },
+        {
           "client_id": "887014748929-scm9hnr312m1lt3le9uhevl5r67jmsk0.apps.googleusercontent.com",
           "client_type": 3
         }
