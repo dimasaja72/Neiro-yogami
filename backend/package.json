@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "check": "node --check src/server.js && node --check src/firebase.js && node --check src/db.js"
+    "check": "node --check src/server.js && node --check src/firebase.js && node --check src/db.js && node --check src/rooms.js && node --check src/temu.js",
+    "test": "node --test"
   },
   "dependencies": {
     "express": "^5.1.0",

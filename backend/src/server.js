@@ -4,10 +4,12 @@ import helmet from 'helmet';
 import pinoHttp from 'pino-http';
 import { verifyFirebaseIdToken } from './firebase.js';
 import { accountFromSession, checkDatabase, consumeHandoffCode, createSession, ensureSchema, issueHandoffCode, publicAccount, revokeSession, upsertFirebaseAccount } from './db.js';
+import { addSuggestion, createRoom, decideSuggestion, endRoom, getRoom, joinRoom, leaveRoom, listEvents, listRooms, listSuggestions, updateRoomState, validateRoomId } from './rooms.js';
+import { getTemuProfile, joinTemuRoom, listTemuItems, saveTemuProfile } from './temu.js';
 
 const app = express();
 app.use(helmet());
-app.use(express.json({ limit: '32kb' }));
+app.use(express.json({ limit: '256kb' }));
 app.use(pinoHttp({
   redact: {
     paths: ['req.headers.authorization', 'req.headers.cookie'],
@@ -103,14 +105,91 @@ app.post('/v1/auth/handoff', authLimiter, async (req, res, next) => {
 
 // Existing profile/room handlers must use req.auth.accountId and never accept accountId/userId from the client.
 app.use('/v1/temu', requireAuth);
+app.get('/v1/temu', async (req, res, next) => {
+  try { return res.json(await listTemuItems(req.auth.accountId)); } catch (error) { return next(error); }
+});
+app.get('/v1/temu/profile', async (req, res, next) => {
+  try { return res.json({ profile: await getTemuProfile(req.auth.accountId) }); } catch (error) { return next(error); }
+});
+app.get('/v1/temu/:itemId', async (req, res, next) => {
+  try {
+    const item = (await listTemuItems(req.auth.accountId)).find((candidate) => candidate.id === req.params.itemId);
+    if (!item) return res.status(404).json({ error: { code: 'temu_item_not_found', message: 'Temu item not found' } });
+    return res.json(item);
+  } catch (error) { return next(error); }
+});
+app.post('/v1/temu', async (req, res, next) => {
+  try { return res.status(200).json(await saveTemuProfile(req.auth.accountId, req.body)); } catch (error) { return next(error); }
+});
+app.post('/v1/temu/join', async (req, res, next) => {
+  try { return res.status(200).json(await joinTemuRoom(req.auth.accountId, req.body)); } catch (error) { return next(error); }
+});
+app.post('/v1/temu/:roomId/leave', async (req, res, next) => {
+  try { await leaveRoom(req.auth.accountId, validateRoomId(req.params.roomId)); return res.status(204).send(); } catch (error) { return next(error); }
+});
+
 app.use('/v1/rooms', requireAuth);
+app.get('/v1/rooms', async (req, res, next) => {
+  try { return res.json({ rooms: await listRooms(req.auth.accountId) }); } catch (error) { return next(error); }
+});
+app.post('/v1/rooms', async (req, res, next) => {
+  try { return res.status(201).json({ room: await createRoom(req.auth.accountId, req.body) }); } catch (error) { return next(error); }
+});
+app.post('/v1/rooms/join', async (req, res, next) => {
+  try { return res.status(200).json({ room: await joinRoom(req.auth.accountId, req.body) }); } catch (error) { return next(error); }
+});
+app.get('/v1/rooms/:roomId', async (req, res, next) => {
+  try {
+    const room = await getRoom(req.auth.accountId, validateRoomId(req.params.roomId));
+    if (!room) return res.status(404).json({ error: { code: 'room_not_found', message: 'Room not found' } });
+    return res.json({ room });
+  } catch (error) { return next(error); }
+});
+app.post('/v1/rooms/:roomId/leave', async (req, res, next) => {
+  try { await leaveRoom(req.auth.accountId, validateRoomId(req.params.roomId)); return res.status(204).send(); } catch (error) { return next(error); }
+});
+app.post('/v1/rooms/:roomId/end', async (req, res, next) => {
+  try { await endRoom(req.auth.accountId, validateRoomId(req.params.roomId)); return res.status(204).send(); } catch (error) { return next(error); }
+});
+app.patch('/v1/rooms/:roomId/state', async (req, res, next) => {
+  try { return res.json({ room: await updateRoomState(req.auth.accountId, validateRoomId(req.params.roomId), req.body) }); } catch (error) { return next(error); }
+});
+app.get('/v1/rooms/:roomId/events', async (req, res, next) => {
+  try {
+    const result = await listEvents(req.auth.accountId, validateRoomId(req.params.roomId), req.query.since ?? 0);
+    if (!result) return res.status(404).json({ error: { code: 'room_not_found', message: 'Room not found' } });
+    return res.json(result);
+  } catch (error) { return next(error); }
+});
+app.get('/v1/rooms/:roomId/suggestions', async (req, res, next) => {
+  try {
+    const suggestions = await listSuggestions(req.auth.accountId, validateRoomId(req.params.roomId));
+    if (!suggestions) return res.status(404).json({ error: { code: 'room_not_found', message: 'Room not found' } });
+    return res.json({ suggestions });
+  } catch (error) { return next(error); }
+});
+app.post('/v1/rooms/:roomId/suggestions', async (req, res, next) => {
+  try { return res.status(201).json({ suggestion: await addSuggestion(req.auth.accountId, validateRoomId(req.params.roomId), req.body) }); } catch (error) { return next(error); }
+});
+app.post('/v1/rooms/:roomId/suggestions/:suggestionId/decision', async (req, res, next) => {
+  try {
+    const suggestionId = validateRoomId(req.params.suggestionId);
+    return res.json({ suggestion: await decideSuggestion(req.auth.accountId, validateRoomId(req.params.roomId), suggestionId, req.body?.status) });
+  } catch (error) { return next(error); }
+});
 
 app.use((error, _req, res, _next) => {
   const status = error.statusCode ?? (error.code?.startsWith('auth/') ? 401 : 500);
   if (status >= 500) console.error(error);
   const isHandoff = error.code === 'invalid_handoff';
-  res.status(status).json({ error: { code: isHandoff ? 'invalid_handoff' : status === 401 ? 'invalid_firebase_token' : 'internal_error', message: isHandoff ? error.message : status === 401 ? 'Firebase ID token is invalid, expired, revoked, or from another project' : 'Internal server error' } });
+  const safeCode = isHandoff ? 'invalid_handoff' : status === 401 ? 'invalid_firebase_token' : status < 500 ? (error.code ?? 'request_invalid') : 'internal_error';
+  const safeMessage = isHandoff || status < 500 ? error.message : status === 401 ? 'Firebase ID token is invalid, expired, revoked, or from another project' : 'Internal server error';
+  res.status(status).json({ error: { code: safeCode, message: safeMessage } });
 });
 
+export default app;
+
 const port = Number(process.env.PORT || 8080);
-ensureSchema().then(() => app.listen(port, () => console.log(`Neiro auth server listening on :${port}`))).catch((error) => { console.error(error); process.exit(1); });
+if (process.env.NODE_ENV !== 'test') {
+  ensureSchema().then(() => app.listen(port, () => console.log(`Neiro auth server listening on :${port}`))).catch((error) => { console.error(error); process.exit(1); });
+}
