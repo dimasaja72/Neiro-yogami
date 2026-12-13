@@ -84,6 +84,7 @@ jobs:
         env:
           NEIRO_SIGNING_KEY_BASE64: ${{ secrets.NEIRO_SIGNING_KEY_BASE64 }}
           NEIRO_SIGNING_PASSWORD: ${{ secrets.NEIRO_SIGNING_PASSWORD }}
+          NEIRO_SIGNING_KEY_ALIAS: ${{ secrets.NEIRO_SIGNING_KEY_ALIAS }}
         run: |
           set -euo pipefail
           BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
@@ -91,6 +92,7 @@ jobs:
           ALIGNED="$RUNNER_TEMP/neiro-output/Neiro-Music-aligned.apk"
           SIGNED="$RUNNER_TEMP/neiro-output/Neiro-Music.apk"
           KEYSTORE="$RUNNER_TEMP/neiro-release.jks"
+          KEY_ALIAS="${NEIRO_SIGNING_KEY_ALIAS:-neiro-music}"
           if [[ -n "$NEIRO_SIGNING_KEY_BASE64" && -n "$NEIRO_SIGNING_PASSWORD" ]]; then
             printf '%s' "$NEIRO_SIGNING_KEY_BASE64" | base64 --decode > "$KEYSTORE"
             STOREPASS="$NEIRO_SIGNING_PASSWORD"
@@ -103,11 +105,11 @@ jobs:
             echo '::warning::Signing key is temporary. Configure NEIRO_SIGNING_KEY_BASE64 and NEIRO_SIGNING_PASSWORD repository secrets to keep the same APK signature across builds.'
           fi
           "$BUILD_TOOLS/zipalign" -f 4 "$INPUT" "$ALIGNED"
-          "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" \
-            --ks-key-alias neiro-music --ks-pass "pass:$STOREPASS" --key-pass "pass:$STOREPASS" \
+          "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-type PKCS12 \
+            --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$STOREPASS" --key-pass "pass:$STOREPASS" \
             --out "$SIGNED" "$ALIGNED"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$SIGNED"
-          CERT_SHA1="$(keytool -exportcert -alias neiro-music -keystore "$KEYSTORE" -storepass "$STOREPASS" | sha1sum | awk '{print toupper($1)}' | sed 's/../&:/g; s/:$//')"
+          CERT_SHA1="$(keytool -exportcert -alias "$KEY_ALIAS" -keystore "$KEYSTORE" -storetype PKCS12 -storepass "$STOREPASS" | sha1sum | awk '{print toupper($1)}' | sed 's/../&:/g; s/:$//')"
           echo "Firebase/Google Android OAuth SHA-1: $CERT_SHA1"
           "$BUILD_TOOLS/zipalign" -c -v 4 "$SIGNED"
           rm -f "$INPUT" "$ALIGNED" "$KEYSTORE"
