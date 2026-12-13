@@ -24,7 +24,7 @@
     invoke-direct {v1, v2, v0}, Ljn6;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
 
     .line 10
-    sget-object v0, Li;->e:Li;
+    sget-object v0, Li;->d:Li;
 
     .line 12
     new-instance v2, Ljn6;
