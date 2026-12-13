@@ -38,47 +38,11 @@
 
     iput-boolean v0, p0, Lcom/auvalys/music/VideoSplashActivity;->d:Z
 
-    const-string v0, "neiro_firebase_auth"
-
-    const/4 v1, 0x0
-
-    invoke-virtual {p0, v0, v1}, Landroid/app/Activity;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
-
-    move-result-object v2
-
-    const-string v0, "refresh_token"
-
-    const-string v1, ""
-
-    invoke-interface {v2, v0, v1}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-virtual {v2}, Ljava/lang/String;->isEmpty()Z
-
-    move-result v0
-
-    if-eqz v0, :cond_home
-
-    :cond_login
-
     new-instance v1, Landroid/content/Intent;
 
     const-class v2, Lcom/neiro/music/auth/FirebaseLoginActivity;
 
     invoke-direct {v1, p0, v2}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
-
-    goto :cond_start
-
-    :cond_home
-
-    new-instance v1, Landroid/content/Intent;
-
-    const-class v2, Lcom/auvalys/music/MainActivity;
-
-    invoke-direct {v1, p0, v2}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
-
-    :cond_start
 
     invoke-virtual {p0, v1}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
 

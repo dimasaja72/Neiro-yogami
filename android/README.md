@@ -24,7 +24,7 @@ Workflow saat ini membuat keystore sementara tiap run. APK dapat dipasang sebaga
 
 ## Status fitur aplikasi
 
-Splash berdurasi 9 detik menampilkan ikon aplikasi NEIRO di latar hitam; seluruh alias ikon launcher memakai ikon NEIRO yang sama. Setelah video selesai, sesi lokal Firebase NEIRO yang tersimpan langsung meneruskan ke home; tanpa sesi, aplikasi menampilkan layar `FirebaseLoginActivity`. Login memilih Google account dan menukar token dengan Firebase Authentication Identity Toolkit REST API; tidak mengubah login YouTube/YouTube Music atau kelas pemutar musik. Sign-in belum diuji di perangkat. Firebase Google provider harus aktif dan project harus memiliki konfigurasi OAuth yang sesuai.
+Splash berdurasi 9 detik menampilkan ikon aplikasi NEIRO di latar hitam; seluruh alias ikon launcher memakai ikon NEIRO yang sama. Setelah video selesai, aplikasi selalu masuk ke `FirebaseLoginActivity`. Sesi tersimpan diperiksa dan diperbarui lewat Firebase Secure Token sebelum menuju home; token kedaluwarsa dikosongkan dan meminta login ulang. Login memilih Google account dan menukar token dengan Firebase Authentication Identity Toolkit REST API; tidak mengubah login YouTube/YouTube Music atau kelas pemutar musik. Sign-in belum diuji di perangkat. Firebase Google provider harus aktif dan project harus memiliki konfigurasi OAuth yang sesuai.
 
 ## Referensi toolchain
 

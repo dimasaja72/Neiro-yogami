@@ -53,16 +53,14 @@ public final class FirebaseLoginActivity extends Activity {
         super.onCreate(state);
         getWindow().setStatusBarColor(Color.rgb(8, 9, 12));
         getWindow().setNavigationBarColor(Color.rgb(8, 9, 12));
-        if (hasNeiroSession()) {
-            openHome();
-            return;
-        }
         buildScreen();
-    }
 
-    private boolean hasNeiroSession() {
-        String token = getSharedPreferences(PREFS, MODE_PRIVATE).getString(REFRESH_TOKEN, "");
-        return token != null && !token.isEmpty();
+        // Never trust a non-empty token by itself: refresh it with Firebase before entering the app.
+        String refreshToken = getSharedPreferences(PREFS, MODE_PRIVATE).getString(REFRESH_TOKEN, "");
+        if (refreshToken != null && !refreshToken.isEmpty()) {
+            setBusy(true, "Memeriksa sesi akun Google…");
+            refreshFirebaseSession(refreshToken);
+        }
     }
 
     private void buildScreen() {
@@ -165,8 +163,8 @@ public final class FirebaseLoginActivity extends Activity {
     private void chooseGoogleAccount() {
         setBusy(true, "Pilih akun Google untuk NEIRO MUSIC…");
         Intent choose = AccountManager.newChooseAccountIntent(
-                null, null, new String[]{"com.google"}, false,
-                "Masuk ke NEIRO MUSIC", null, null, null);
+                null, null, new String[]{"com.google"}, true,
+                "Pilih akun Google untuk NEIRO MUSIC", null, null, null);
         startActivityForResult(choose, REQUEST_ACCOUNT);
     }
 
@@ -200,6 +198,65 @@ public final class FirebaseLoginActivity extends Activity {
                         }
                     }
                 }, main);
+    }
+
+    private void refreshFirebaseSession(String currentRefreshToken) {
+        worker.execute(() -> {
+            HttpURLConnection connection = null;
+            try {
+                String body = "grant_type=refresh_token&refresh_token="
+                        + URLEncoder.encode(currentRefreshToken, "UTF-8");
+                URL endpoint = new URL("https://securetoken.googleapis.com/v1/token?key=" + FirebaseConfig.API_KEY);
+                connection = (HttpURLConnection) endpoint.openConnection();
+                connection.setRequestMethod("POST");
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(15000);
+                connection.setDoOutput(true);
+                connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
+                connection.setRequestProperty("Accept", "application/json");
+                byte[] payload = body.getBytes(StandardCharsets.UTF_8);
+                try (OutputStream out = connection.getOutputStream()) { out.write(payload); }
+
+                int code = connection.getResponseCode();
+                InputStream stream = code >= 200 && code < 300 ? connection.getInputStream() : connection.getErrorStream();
+                JSONObject json = new JSONObject(readAll(stream));
+                if (code < 200 || code >= 300) {
+                    JSONObject error = json.optJSONObject("error");
+                    String message = error == null ? "Firebase tidak dapat memeriksa sesi." : error.optString("message", "Firebase tidak dapat memeriksa sesi.");
+                    boolean invalidSession = message.contains("INVALID_REFRESH_TOKEN")
+                            || message.contains("TOKEN_EXPIRED")
+                            || message.contains("USER_DISABLED")
+                            || message.contains("USER_NOT_FOUND");
+                    if (invalidSession) {
+                        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                                .remove(REFRESH_TOKEN)
+                                .remove("id_token")
+                                .remove("email")
+                                .remove("display_name")
+                                .putBoolean(GUEST_MODE, false)
+                                .apply();
+                        main.post(() -> setBusy(false, "Sesi Google lama sudah tidak berlaku. Silakan login kembali."));
+                        return;
+                    }
+                    throw new IllegalStateException(message);
+                }
+
+                String idToken = json.optString("id_token", "");
+                String refreshedToken = json.optString("refresh_token", "");
+                if (idToken.isEmpty() || refreshedToken.isEmpty()) {
+                    throw new IllegalStateException("Firebase tidak mengembalikan token sesi yang lengkap.");
+                }
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                        .putString(REFRESH_TOKEN, refreshedToken)
+                        .putString("id_token", idToken)
+                        .apply();
+                main.post(this::openHome);
+            } catch (Exception error) {
+                main.post(() -> setBusy(false, friendly(error)));
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        });
     }
 
     private void exchangeWithFirebase(String googleAccessToken) {
@@ -265,7 +322,9 @@ public final class FirebaseLoginActivity extends Activity {
         if (message.equalsIgnoreCase("ERROR") || message.contains("AuthenticatorException")) return "Login Google belum dikonfigurasi untuk aplikasi ini. Firebase/Google Cloud perlu mendaftarkan package com.neiro.music dan SHA-1 sertifikat aplikasi, serta mengaktifkan Google Sign-In.";
         if (message.contains("UnregisteredOnApiConsole")) return "Google belum mendaftarkan package/sertifikat aplikasi ini. Firebase/Google Cloud harus menambahkan SHA-1 aplikasi dan mengaktifkan Google Sign-In.";
         if (message.contains("SERVICE_DISABLED") || message.contains("OPERATION_NOT_ALLOWED")) return "Google Sign-In belum diaktifkan di Firebase Authentication.";
+        if (message.contains("INVALID_REFRESH_TOKEN") || message.contains("TOKEN_EXPIRED") || message.contains("USER_DISABLED")) return "Sesi Google lama sudah tidak berlaku. Login kembali dengan akun Google.";
         if (message.contains("API_KEY_INVALID") || message.contains("CONFIGURATION_NOT_FOUND")) return "Konfigurasi Firebase belum cocok untuk aplikasi ini.";
+        if (message.contains("INVALID_IDP_RESPONSE") || message.contains("INVALID_LOGIN_CREDENTIALS")) return "Google menolak token login. Pilih akun lagi; jika tetap gagal, periksa provider Google dan SHA-1 aplikasi di Firebase.";
         return "Login gagal: " + message;
     }
 
