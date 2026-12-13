@@ -92,18 +92,13 @@ jobs:
           ALIGNED="$RUNNER_TEMP/neiro-output/Neiro-Music-aligned.apk"
           SIGNED="$RUNNER_TEMP/neiro-output/Neiro-Music.apk"
           KEYSTORE="$RUNNER_TEMP/neiro-release.jks"
-          KEY_ALIAS="${NEIRO_SIGNING_KEY_ALIAS:-neiro-music}"
-          if [[ -n "$NEIRO_SIGNING_KEY_BASE64" && -n "$NEIRO_SIGNING_PASSWORD" ]]; then
-            printf '%s' "$NEIRO_SIGNING_KEY_BASE64" | base64 --decode > "$KEYSTORE"
-            STOREPASS="$NEIRO_SIGNING_PASSWORD"
-            echo 'Using persistent NEIRO release signing key.'
-          else
-            STOREPASS="$(openssl rand -hex 24)"
-            keytool -genkeypair -noprompt -keystore "$KEYSTORE" \
-              -storepass "$STOREPASS" -keypass "$STOREPASS" -alias neiro-music \
-              -dname 'CN=NEIRO MUSIC, OU=Android, O=NEIRO, C=ID' -keyalg RSA -keysize 2048 -validity 10000
-            echo '::warning::Signing key is temporary. Configure NEIRO_SIGNING_KEY_BASE64 and NEIRO_SIGNING_PASSWORD repository secrets to keep the same APK signature across builds.'
-          fi
+          : "${NEIRO_SIGNING_KEY_BASE64:?NEIRO_SIGNING_KEY_BASE64 repository secret is required}"
+          : "${NEIRO_SIGNING_PASSWORD:?NEIRO_SIGNING_PASSWORD repository secret is required}"
+          : "${NEIRO_SIGNING_KEY_ALIAS:?NEIRO_SIGNING_KEY_ALIAS repository secret is required}"
+          KEY_ALIAS="$NEIRO_SIGNING_KEY_ALIAS"
+          printf '%s' "$NEIRO_SIGNING_KEY_BASE64" | base64 --decode > "$KEYSTORE"
+          STOREPASS="$NEIRO_SIGNING_PASSWORD"
+          echo 'Using persistent NEIRO release signing key.'
           "$BUILD_TOOLS/zipalign" -f 4 "$INPUT" "$ALIGNED"
           "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-type PKCS12 \
             --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$STOREPASS" --key-pass "pass:$STOREPASS" \
