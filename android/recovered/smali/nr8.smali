@@ -702,8 +702,6 @@
     .line 110
     iget-object v12, v0, Las;->a:Landroid/content/Context;
 
-    move-object/from16 v18, v12
-
     .line 112
     iput-object v0, v3, Lmr8;->i0:Las;
 
@@ -782,6 +780,8 @@
 
     .line 156
     :goto_1
+    iget-object v18, v15, Las;->a:Landroid/content/Context;
+
     check-cast v2, Lbs8;
 
     .line 158
