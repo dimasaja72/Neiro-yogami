@@ -520,6 +520,8 @@
     .line 1
     move-object/from16 v0, p1
 
+    iget-object v18, v0, Las;->a:Landroid/content/Context;
+
     .line 3
     move/from16 v1, p5
 
