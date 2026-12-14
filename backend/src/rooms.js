@@ -26,43 +26,53 @@ export function validateRoomId(value) {
   return value;
 }
 
-export async function listRooms(accountId) {
-  const { rows } = await pool.query(`
-    SELECT r.id, r.code, r.name, r.owner_account_id, r.status,
-           r.state, r.revision, r.created_at, r.updated_at,
-           COALESCE(jsonb_agg(jsonb_build_object(
-             'accountId', m.account_id, 'role', m.role, 'joinedAt', m.joined_at,
-             'displayName', a.display_name, 'username', p.username, 'avatarUrl', a.avatar_url
-           ) ORDER BY m.joined_at) FILTER (WHERE m.account_id IS NOT NULL), '[]'::jsonb) AS members
-    FROM neiro_rooms r
-    JOIN neiro_room_members mine ON mine.room_id = r.id AND mine.account_id = $1 AND mine.left_at IS NULL
-    LEFT JOIN neiro_room_members m ON m.room_id = r.id AND m.left_at IS NULL
+const roomSelect = `SELECT r.id, r.code, r.name, r.owner_account_id, r.status,
+                           r.state, r.revision, r.created_at, r.updated_at
+                    FROM neiro_rooms r`;
+
+async function addMembers(rows) {
+  if (!rows.length) return [];
+  const ids = rows.map((row) => row.id);
+  const { rows: members } = await pool.query(`
+    SELECT m.room_id, m.account_id, m.role, m.joined_at,
+           a.display_name, p.username, a.avatar_url
+    FROM neiro_room_members m
     LEFT JOIN neiro_accounts a ON a.id = m.account_id
     LEFT JOIN neiro_profiles p ON p.account_id = m.account_id
+    WHERE m.room_id IN (?) AND m.left_at IS NULL
+    ORDER BY m.joined_at ASC
+  `, [ids]);
+  const byRoom = new Map(ids.map((id) => [id, []]));
+  for (const member of members) {
+    byRoom.get(member.room_id)?.push({
+      accountId: member.account_id,
+      role: member.role,
+      joinedAt: member.joined_at,
+      displayName: member.display_name,
+      username: member.username,
+      avatarUrl: member.avatar_url
+    });
+  }
+  return rows.map((row) => publicRoom({ ...row, members: byRoom.get(row.id) ?? [] }));
+}
+
+export async function listRooms(accountId) {
+  const { rows } = await pool.query(`
+    ${roomSelect}
     WHERE r.status = 'active'
-    GROUP BY r.id
+      AND EXISTS (SELECT 1 FROM neiro_room_members mine WHERE mine.room_id = r.id AND mine.account_id = ? AND mine.left_at IS NULL)
     ORDER BY r.updated_at DESC
   `, [accountId]);
-  return rows.map(publicRoom);
+  return addMembers(rows);
 }
 
 export async function getRoom(accountId, roomId) {
   const { rows } = await pool.query(`
-    SELECT r.id, r.code, r.name, r.owner_account_id, r.status,
-           r.state, r.revision, r.created_at, r.updated_at,
-           COALESCE(jsonb_agg(jsonb_build_object(
-             'accountId', m.account_id, 'role', m.role, 'joinedAt', m.joined_at,
-             'displayName', a.display_name, 'username', p.username, 'avatarUrl', a.avatar_url
-           ) ORDER BY m.joined_at) FILTER (WHERE m.account_id IS NOT NULL), '[]'::jsonb) AS members
-    FROM neiro_rooms r
-    JOIN neiro_room_members mine ON mine.room_id = r.id AND mine.account_id = $1 AND mine.left_at IS NULL
-    LEFT JOIN neiro_room_members m ON m.room_id = r.id AND m.left_at IS NULL
-    LEFT JOIN neiro_accounts a ON a.id = m.account_id
-    LEFT JOIN neiro_profiles p ON p.account_id = m.account_id
-    WHERE r.id = $2
-    GROUP BY r.id
-  `, [accountId, roomId]);
-  return rows[0] ? publicRoom(rows[0]) : null;
+    ${roomSelect}
+    WHERE r.id = ?
+      AND EXISTS (SELECT 1 FROM neiro_room_members mine WHERE mine.room_id = r.id AND mine.account_id = ? AND mine.left_at IS NULL)
+  `, [roomId, accountId]);
+  return (await addMembers(rows))[0] ?? null;
 }
 
 export async function createRoom(accountId, input) {
@@ -74,14 +84,14 @@ export async function createRoom(accountId, input) {
     let code;
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const candidate = roomCode();
-      const exists = await client.query('SELECT 1 FROM neiro_rooms WHERE code = $1', [candidate]);
+      const exists = await client.query('SELECT 1 FROM neiro_rooms WHERE code = ?', [candidate]);
       if (!exists.rowCount) { code = candidate; break; }
     }
     if (!code) throw Object.assign(new Error('Unable to allocate a unique room code'), { statusCode: 503, code: 'room_code_unavailable' });
     const id = newId();
-    await client.query('INSERT INTO neiro_rooms (id, code, name, owner_account_id, state) VALUES ($1,$2,$3,$4,$5)', [id, code, name, accountId, state]);
-    await client.query('INSERT INTO neiro_room_members (room_id, account_id, role) VALUES ($1,$2,\'owner\')', [id, accountId]);
-    await client.query('INSERT INTO neiro_room_events (room_id, actor_account_id, event_type, payload, revision) VALUES ($1,$2,\'room.create\',$3,0)', [id, accountId, { name, code }]);
+    await client.query('INSERT INTO neiro_rooms (id, code, name, owner_account_id, state) VALUES (?,?,?,?,?)', [id, code, name, accountId, state]);
+    await client.query('INSERT INTO neiro_room_members (room_id, account_id, role) VALUES (?,?,\'owner\')', [id, accountId]);
+    await client.query('INSERT INTO neiro_room_events (id, room_id, actor_account_id, event_type, payload, revision) VALUES (?,?,?,\'room.create\',?,0)', [newId(), id, accountId, { name, code }]);
     await client.query('COMMIT');
     return getRoom(accountId, id);
   } catch (error) { await client.query('ROLLBACK'); throw error; }
@@ -94,21 +104,22 @@ export async function joinRoom(accountId, input) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const room = await client.query('SELECT id, status FROM neiro_rooms WHERE code = $1 FOR UPDATE', [code]);
+    const room = await client.query('SELECT id, status FROM neiro_rooms WHERE code = ? FOR UPDATE', [code]);
     if (!room.rows[0] || room.rows[0].status !== 'active') throw Object.assign(new Error('Room not found or ended'), { statusCode: 404, code: 'room_not_found' });
     const roomId = room.rows[0].id;
-    const current = await client.query('SELECT 1 FROM neiro_room_members WHERE room_id = $1 AND account_id = $2 AND left_at IS NULL', [roomId, accountId]);
+    const current = await client.query('SELECT 1 FROM neiro_room_members WHERE room_id = ? AND account_id = ? AND left_at IS NULL', [roomId, accountId]);
     if (current.rowCount) {
       await client.query('COMMIT');
       return getRoom(accountId, roomId);
     }
     await client.query(`
       INSERT INTO neiro_room_members (room_id, account_id, role, joined_at, left_at)
-      VALUES ($1,$2,'member',now(),NULL)
-      ON CONFLICT (room_id, account_id) DO UPDATE SET left_at = NULL, joined_at = now()
+      VALUES (?,?,'member',CURRENT_TIMESTAMP(3),NULL)
+      ON DUPLICATE KEY UPDATE left_at = NULL, joined_at = VALUES(joined_at)
     `, [roomId, accountId]);
-    const next = await client.query('UPDATE neiro_rooms SET revision = revision + 1, updated_at = now() WHERE id = $1 RETURNING revision', [roomId]);
-    await client.query('INSERT INTO neiro_room_events (room_id, actor_account_id, event_type, payload, revision) VALUES ($1,$2,\'room.member\',$3,$4)', [roomId, accountId, { action: 'join', accountId }, next.rows[0].revision]);
+    await client.query('UPDATE neiro_rooms SET revision = revision + 1, updated_at = CURRENT_TIMESTAMP(3) WHERE id = ?', [roomId]);
+    const next = await client.query('SELECT revision FROM neiro_rooms WHERE id = ?', [roomId]);
+    await client.query('INSERT INTO neiro_room_events (id, room_id, actor_account_id, event_type, payload, revision) VALUES (?,?,?,\'room.member\',?,?)', [newId(), roomId, accountId, { action: 'join', accountId }, next.rows[0].revision]);
     await client.query('COMMIT');
     return getRoom(accountId, roomId);
   } catch (error) { await client.query('ROLLBACK'); throw error; }
@@ -119,12 +130,13 @@ export async function leaveRoom(accountId, roomId) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const membership = await client.query('SELECT role FROM neiro_room_members WHERE room_id = $1 AND account_id = $2 AND left_at IS NULL FOR UPDATE', [roomId, accountId]);
+    const membership = await client.query('SELECT role FROM neiro_room_members WHERE room_id = ? AND account_id = ? AND left_at IS NULL FOR UPDATE', [roomId, accountId]);
     if (!membership.rows[0]) throw Object.assign(new Error('Room membership not found'), { statusCode: 404, code: 'membership_not_found' });
     if (membership.rows[0].role === 'owner') throw Object.assign(new Error('Owner must end the room instead of leaving'), { statusCode: 409, code: 'owner_cannot_leave' });
-    await client.query('UPDATE neiro_room_members SET left_at = now() WHERE room_id = $1 AND account_id = $2', [roomId, accountId]);
-    const next = await client.query('UPDATE neiro_rooms SET revision = revision + 1, updated_at = now() WHERE id = $1 RETURNING revision', [roomId]);
-    await client.query('INSERT INTO neiro_room_events (room_id, actor_account_id, event_type, payload, revision) VALUES ($1,$2,\'room.member\',$3,$4)', [roomId, accountId, { action: 'leave', accountId }, next.rows[0].revision]);
+    await client.query('UPDATE neiro_room_members SET left_at = CURRENT_TIMESTAMP(3) WHERE room_id = ? AND account_id = ?', [roomId, accountId]);
+    await client.query('UPDATE neiro_rooms SET revision = revision + 1, updated_at = CURRENT_TIMESTAMP(3) WHERE id = ?', [roomId]);
+    const next = await client.query('SELECT revision FROM neiro_rooms WHERE id = ?', [roomId]);
+    await client.query('INSERT INTO neiro_room_events (id, room_id, actor_account_id, event_type, payload, revision) VALUES (?,?,?,\'room.member\',?,?)', [newId(), roomId, accountId, { action: 'leave', accountId }, next.rows[0].revision]);
     await client.query('COMMIT');
   } catch (error) { await client.query('ROLLBACK'); throw error; }
   finally { client.release(); }
@@ -134,10 +146,11 @@ export async function endRoom(accountId, roomId) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const result = await client.query(`UPDATE neiro_rooms SET status = 'ended', revision = revision + 1, updated_at = now() WHERE id = $1 AND owner_account_id = $2 AND status = 'active' RETURNING revision`, [roomId, accountId]);
+    const result = await client.query(`UPDATE neiro_rooms SET status = 'ended', revision = revision + 1, updated_at = CURRENT_TIMESTAMP(3) WHERE id = ? AND owner_account_id = ? AND status = 'active'`, [roomId, accountId]);
     if (!result.rowCount) throw Object.assign(new Error('Only the room owner can end an active room'), { statusCode: 403, code: 'room_owner_required' });
-    await client.query('UPDATE neiro_room_members SET left_at = COALESCE(left_at, now()) WHERE room_id = $1', [roomId]);
-    await client.query('INSERT INTO neiro_room_events (room_id, actor_account_id, event_type, payload, revision) VALUES ($1,$2,\'room.end\',$3,$4)', [roomId, accountId, { action: 'end' }, result.rows[0].revision]);
+    const updated = await client.query('SELECT revision FROM neiro_rooms WHERE id = ?', [roomId]);
+    await client.query('UPDATE neiro_room_members SET left_at = COALESCE(left_at, CURRENT_TIMESTAMP(3)) WHERE room_id = ?', [roomId]);
+    await client.query('INSERT INTO neiro_room_events (id, room_id, actor_account_id, event_type, payload, revision) VALUES (?,?,?,\'room.end\',?,?)', [newId(), roomId, accountId, { action: 'end' }, updated.rows[0].revision]);
     await client.query('COMMIT');
   } catch (error) { await client.query('ROLLBACK'); throw error; }
   finally { client.release(); }
@@ -151,16 +164,16 @@ export async function updateRoomState(accountId, roomId, input) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const membership = await client.query('SELECT 1 FROM neiro_room_members WHERE room_id = $1 AND account_id = $2 AND left_at IS NULL', [roomId, accountId]);
+    const membership = await client.query('SELECT 1 FROM neiro_room_members WHERE room_id = ? AND account_id = ? AND left_at IS NULL', [roomId, accountId]);
     if (!membership.rowCount) throw Object.assign(new Error('Room membership required'), { statusCode: 403, code: 'room_membership_required' });
     const updated = await client.query(`
-      UPDATE neiro_rooms SET state = $3, revision = revision + 1, updated_at = now()
-      WHERE id = $1 AND status = 'active' AND ($2::bigint IS NULL OR revision = $2)
-      RETURNING revision
-    `, [roomId, expectedRevision, state]);
+      UPDATE neiro_rooms SET state = ?, revision = revision + 1, updated_at = CURRENT_TIMESTAMP(3)
+      WHERE id = ? AND status = 'active' AND (? IS NULL OR revision = ?)
+    `, [state, roomId, expectedRevision, expectedRevision]);
     if (!updated.rowCount) throw Object.assign(new Error('Room state is stale; fetch the latest revision and retry'), { statusCode: 409, code: 'stale_room_state' });
-    const revision = updated.rows[0].revision;
-    await client.query('INSERT INTO neiro_room_events (room_id, actor_account_id, event_type, payload, revision) VALUES ($1,$2,\'room.state\',$3,$4)', [roomId, accountId, { state }, revision]);
+    const current = await client.query('SELECT revision FROM neiro_rooms WHERE id = ?', [roomId]);
+    const revision = current.rows[0].revision;
+    await client.query('INSERT INTO neiro_room_events (id, room_id, actor_account_id, event_type, payload, revision) VALUES (?,?,?,\'room.state\',?,?)', [newId(), roomId, accountId, { state }, revision]);
     await client.query('COMMIT');
     return getRoom(accountId, roomId);
   } catch (error) { await client.query('ROLLBACK'); throw error; }
@@ -172,7 +185,7 @@ export async function listEvents(accountId, roomId, since = 0) {
   if (!room) return null;
   const cursor = Number(since);
   if (!Number.isSafeInteger(cursor) || cursor < 0) throw Object.assign(new Error('since must be a non-negative integer'), { statusCode: 400, code: 'invalid_event_cursor' });
-  const { rows } = await pool.query(`SELECT id, event_type AS "type", actor_account_id AS "actorAccountId", payload, revision, created_at AS "createdAt" FROM neiro_room_events WHERE room_id = $1 AND revision > $2 ORDER BY revision ASC, created_at ASC LIMIT 500`, [roomId, cursor]);
+  const { rows } = await pool.query(`SELECT id, event_type AS \`type\`, actor_account_id AS \`actorAccountId\`, payload, revision, created_at AS \`createdAt\` FROM neiro_room_events WHERE room_id = ? AND revision > ? ORDER BY revision ASC, created_at ASC LIMIT 500`, [roomId, cursor]);
   return { roomId, revision: room.revision, events: rows };
 }
 
@@ -182,14 +195,16 @@ export async function addSuggestion(accountId, roomId, input) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const member = await client.query('SELECT 1 FROM neiro_room_members WHERE room_id = $1 AND account_id = $2 AND left_at IS NULL', [roomId, accountId]);
+    const member = await client.query('SELECT 1 FROM neiro_room_members WHERE room_id = ? AND account_id = ? AND left_at IS NULL', [roomId, accountId]);
     if (!member.rowCount) throw Object.assign(new Error('Room membership required'), { statusCode: 403, code: 'room_membership_required' });
     const id = newId();
-    const revision = await client.query('UPDATE neiro_rooms SET revision = revision + 1, updated_at = now() WHERE id = $1 AND status = \'active\' RETURNING revision', [roomId]);
-    if (!revision.rowCount) throw Object.assign(new Error('Room not found or ended'), { statusCode: 404, code: 'room_not_found' });
-    await client.query('INSERT INTO neiro_room_suggestions (id, room_id, account_id, payload) VALUES ($1,$2,$3,$4)', [id, roomId, accountId, suggestion]);
-    await client.query('INSERT INTO neiro_room_events (room_id, actor_account_id, event_type, payload, revision) VALUES ($1,$2,\'room.suggestion\',$3,$4)', [roomId, accountId, { suggestionId: id, suggestion }, revision.rows[0].revision]);
-    const { rows } = await client.query('SELECT id, room_id AS "roomId", account_id AS "accountId", payload, status, created_at AS "createdAt" FROM neiro_room_suggestions WHERE id = $1', [id]);
+    const updated = await client.query('UPDATE neiro_rooms SET revision = revision + 1, updated_at = CURRENT_TIMESTAMP(3) WHERE id = ? AND status = \'active\'', [roomId]);
+    if (!updated.rowCount) throw Object.assign(new Error('Room not found or ended'), { statusCode: 404, code: 'room_not_found' });
+    const current = await client.query('SELECT revision FROM neiro_rooms WHERE id = ?', [roomId]);
+    const revision = current.rows[0].revision;
+    await client.query('INSERT INTO neiro_room_suggestions (id, room_id, account_id, payload) VALUES (?,?,?,?)', [id, roomId, accountId, suggestion]);
+    await client.query('INSERT INTO neiro_room_events (id, room_id, actor_account_id, event_type, payload, revision) VALUES (?,?,?,\'room.suggestion\',?,?)', [newId(), roomId, accountId, { suggestionId: id, suggestion }, revision]);
+    const { rows } = await client.query('SELECT id, room_id AS \`roomId\`, account_id AS \`accountId\`, payload, status, created_at AS \`createdAt\` FROM neiro_room_suggestions WHERE id = ?', [id]);
     await client.query('COMMIT');
     return rows[0];
   } catch (error) { await client.query('ROLLBACK'); throw error; }
@@ -201,13 +216,15 @@ export async function decideSuggestion(accountId, roomId, suggestionId, status) 
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const member = await client.query('SELECT 1 FROM neiro_room_members WHERE room_id = $1 AND account_id = $2 AND left_at IS NULL', [roomId, accountId]);
+    const member = await client.query('SELECT 1 FROM neiro_room_members WHERE room_id = ? AND account_id = ? AND left_at IS NULL', [roomId, accountId]);
     if (!member.rowCount) throw Object.assign(new Error('Room membership required'), { statusCode: 403, code: 'room_membership_required' });
-    const { rows } = await client.query('UPDATE neiro_room_suggestions SET status = $1, decided_by = $2, decided_at = now() WHERE id = $3 AND room_id = $4 AND status = \'pending\' RETURNING id, room_id AS "roomId", account_id AS "accountId", payload, status, created_at AS "createdAt", decided_by AS "decidedBy", decided_at AS "decidedAt"', [status, accountId, suggestionId, roomId]);
-    if (!rows[0]) throw Object.assign(new Error('Suggestion not found or already decided'), { statusCode: 409, code: 'suggestion_unavailable' });
-    const revision = await client.query('UPDATE neiro_rooms SET revision = revision + 1, updated_at = now() WHERE id = $1 AND status = \'active\' RETURNING revision', [roomId]);
-    if (!revision.rowCount) throw Object.assign(new Error('Room not found or ended'), { statusCode: 404, code: 'room_not_found' });
-    await client.query('INSERT INTO neiro_room_events (room_id, actor_account_id, event_type, payload, revision) VALUES ($1,$2,\'room.suggestion.done\',$3,$4)', [roomId, accountId, { suggestionId, status }, revision.rows[0].revision]);
+    const changed = await client.query('UPDATE neiro_room_suggestions SET status = ?, decided_by = ?, decided_at = CURRENT_TIMESTAMP(3) WHERE id = ? AND room_id = ? AND status = \'pending\'', [status, accountId, suggestionId, roomId]);
+    if (!changed.rowCount) throw Object.assign(new Error('Suggestion not found or already decided'), { statusCode: 409, code: 'suggestion_unavailable' });
+    const { rows } = await client.query('SELECT id, room_id AS \`roomId\`, account_id AS \`accountId\`, payload, status, created_at AS \`createdAt\`, decided_by AS \`decidedBy\`, decided_at AS \`decidedAt\` FROM neiro_room_suggestions WHERE id = ?', [suggestionId]);
+    const revisionUpdate = await client.query('UPDATE neiro_rooms SET revision = revision + 1, updated_at = CURRENT_TIMESTAMP(3) WHERE id = ? AND status = \'active\'', [roomId]);
+    if (!revisionUpdate.rowCount) throw Object.assign(new Error('Room not found or ended'), { statusCode: 404, code: 'room_not_found' });
+    const current = await client.query('SELECT revision FROM neiro_rooms WHERE id = ?', [roomId]);
+    await client.query('INSERT INTO neiro_room_events (id, room_id, actor_account_id, event_type, payload, revision) VALUES (?,?,?,\'room.suggestion.done\',?,?)', [newId(), roomId, accountId, { suggestionId, status }, current.rows[0].revision]);
     await client.query('COMMIT');
     return rows[0];
   } catch (error) { await client.query('ROLLBACK'); throw error; }
@@ -217,7 +234,7 @@ export async function decideSuggestion(accountId, roomId, suggestionId, status) 
 export async function listSuggestions(accountId, roomId) {
   const room = await getRoom(accountId, roomId);
   if (!room) return null;
-  const { rows } = await pool.query('SELECT id, room_id AS "roomId", account_id AS "accountId", payload, status, created_at AS "createdAt", decided_by AS "decidedBy", decided_at AS "decidedAt" FROM neiro_room_suggestions WHERE room_id = $1 ORDER BY created_at ASC', [roomId]);
+  const { rows } = await pool.query('SELECT id, room_id AS \`roomId\`, account_id AS \`accountId\`, payload, status, created_at AS \`createdAt\`, decided_by AS \`decidedBy\`, decided_at AS \`decidedAt\` FROM neiro_room_suggestions WHERE room_id = ? ORDER BY created_at ASC', [roomId]);
   return rows;
 }
 

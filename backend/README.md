@@ -1,63 +1,50 @@
-# NEIRO Firebase Authentication bridge
+# NEIRO / Yogami Bot backend
 
-Backend ini memverifikasi Firebase ID token dari project `neiro-yogami02`, mengaitkan UID Firebase dengan akun NEIRO, lalu menerbitkan sesi API opaque. Source berasal dari `agoymie.zip`.
+Backend ini memverifikasi Firebase ID token dari project `neiro-yogami02`, mengaitkan UID Firebase dengan akun NEIRO, lalu menerbitkan sesi API opaque. Backend mencakup Auth, Room, sinkronisasi event/revision, suggestion/decision, serta profil dan endpoint Temu.
 
-## Endpoint yang tersedia
+## Endpoint
 
 - `GET /healthz`: liveness check.
-- `GET /readyz`: memeriksa koneksi PostgreSQL.
+- `GET /readyz`: koneksi database readiness check.
 - `POST /v1/auth/firebase/session`: menukar Firebase ID token menjadi akun dan sesi NEIRO.
 - `POST /v1/auth/firebase/handoff-code`: menerbitkan kode handoff sekali pakai selama lima menit.
 - `POST /v1/auth/handoff`: menukar kode handoff menjadi sesi.
 - `GET /v1/users/me`: mengembalikan akun untuk sesi NEIRO yang valid.
 - `POST /v1/auth/logout`: mencabut sesi.
+- `/v1/rooms`: create/list/join/read/leave/end Room, update state, events, suggestions dan decisions.
+- `/v1/temu`: baca/simpan profil Temu, item, join Room, dan leave Room.
 
-`/v1/temu` dan `/v1/rooms` saat ini hanya melewati middleware autentikasi. Handler produk untuk rute tersebut tidak ada di arsip ini.
+Semua endpoint aplikasi yang memerlukan akun harus mengambil pemilik data dari `req.auth.accountId`. Jangan menerima `accountId` atau `userId` dari client untuk menentukan kepemilikan data.
 
-Semua endpoint aplikasi yang memerlukan akun harus membaca pemilik data dari `req.auth.accountId`. Jangan menerima `accountId` atau `userId` dari client untuk menentukan kepemilikan data.
+## Database MariaDB
 
-## Kontrak pertukaran sesi
+Driver menggunakan `mysql2/promise`. Gunakan `DATABASE_URL` dengan skema `mysql://...` atau `mariadb://...`; opsi terpisah `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, dan `DB_NAME` tersedia bila URL tidak digunakan. Gunakan akun database dengan hak minimum dan koneksi TLS bila diwajibkan oleh penyedia.
 
-Aplikasi mengirim Firebase ID token di header berikut:
+`sql/001_neiro_auth.sql` dan `ensureSchema()` berisi DDL MariaDB untuk sembilan tabel backend: `neiro_accounts`, `neiro_profiles`, `neiro_auth_sessions`, `neiro_auth_handoffs`, `neiro_rooms`, `neiro_room_members`, `neiro_room_events`, `neiro_room_suggestions`, dan `neiro_temu_profiles`. Pada 14 Desember 2026, metadata `s234_Bot` diperiksa secara read-only melalui phpMyAdmin: sembilan nama tabel tersebut ada pada MariaDB 10.6.23. Nama/panjang tipe kolom, nullability/default, collation tabel `utf8mb4_general_ci`, tipe ENUM/status, kolom JSON (alias LONGTEXT MariaDB), serta indeks utama/unik dan indeks pencarian yang ditampilkan telah dibandingkan dan DDL lokal diselaraskan. Tidak ada row data yang dibuka atau diekspor. Definisi referential actions foreign-key tidak diverifikasi satu per satu; tinjau lagi sebelum migration/deployment.
 
-```http
-POST /v1/auth/firebase/session
-Authorization: Bearer <Firebase_ID_Token>
-```
+DDL memakai `CHAR(36)` untuk UUID, `DATETIME(3)`, JSON MariaDB, InnoDB, serta indeks/FK. JSON dikirim sebagai JSON text melalui driver dan diparse saat dibaca. Room members dimuat melalui query terpisah, bukan PostgreSQL `jsonb_agg`. Upsert menggunakan `ON DUPLICATE KEY UPDATE`; operasi yang sebelumnya memakai `RETURNING` kini melakukan SELECT setelah perubahan dalam transaksi.
 
-Server memverifikasi signature, issuer, audience, expiry, dan revocation melalui Firebase Admin SDK. Identitas tidak diterima dari body JSON.
+## Auth dan keamanan
 
-Respons sukses berisi `account` dan `session`. Simpan token sesi di Android Keystore atau Encrypted DataStore. Untuk request terautentikasi, kirim `session.token` sebagai bearer token. Token berlaku 30 hari dan dapat dicabut melalui endpoint logout.
-
-## Database dan akun lama
-
-`sql/001_neiro_auth.sql` membuat tabel baru `neiro_accounts`, `neiro_profiles`, `neiro_auth_sessions`, dan `neiro_auth_handoffs`. Backend ini belum memetakan Firebase UID ke tabel akun produksi yang sudah ada.
-
-Sebelum deployment yang harus mempertahankan data lama, buat backup dan migrasi teruji yang memetakan Firebase UID ke ID akun internal yang benar. Jangan menggabungkan akun hanya berdasarkan nama tampilan atau email. Pertahankan prosedur rollback dan validasi relasi profil, playlist, room, dan data turunan.
-
-## Pengamanan yang diterapkan
-
-- Pino meredaksi `Authorization` dan cookie sebelum request dicatat.
-- Upsert akun mengembalikan ID baris yang benar-benar tersimpan untuk menangani login pertama yang bersamaan.
-- Endpoint pertukaran token memakai rate limit 60 request per IP setiap 15 menit.
+- Firebase Admin memverifikasi token termasuk revocation, project audience, serta menolak anonymous sign-in.
+- API menerima hanya session opaque terbitan server setelah pertukaran Firebase; sesi acak 256-bit disimpan dalam bentuk SHA-256, berlaku 30 hari, dan dapat dicabut.
+- Handoff code bersifat sekali pakai, hash disimpan di database, berlaku lima menit, dan konsumsi dilindungi transaksi/row lock.
+- Pino meredaksi header `Authorization` dan cookie.
+- Endpoint pertukaran memakai rate limit 60 request per IP setiap 15 menit.
 - Kredensial Firebase Admin hanya dibaca dari environment server.
 
-Jika aplikasi berjalan di belakang reverse proxy, atur `TRUST_PROXY_HOPS` hanya setelah jumlah hop proxy tepercaya dipastikan dari dokumentasi provider. Jangan menggunakan `trust proxy=true` secara umum. Tanpa setelan itu, rate limit dapat melihat alamat proxy sebagai IP semua pengguna.
+Jika backend berjalan di belakang reverse proxy, atur `TRUST_PROXY_HOPS` hanya setelah jumlah hop tepercaya dipastikan. Jangan mengaktifkan `trust proxy=true` secara umum.
 
-## Environment dan deployment
+## Runtime, test, dan local setup
 
-Salin `.env.example` ke environment deployment. Isi `DATABASE_URL`, `FIREBASE_CLIENT_EMAIL`, dan `FIREBASE_PRIVATE_KEY` lewat secret manager provider. `FIREBASE_PRIVATE_KEY` tidak boleh dimasukkan ke APK, repository, atau chat.
-
-Expos backend hanya melalui HTTPS. `google-services.json` adalah konfigurasi Firebase client Android dan bukan pengganti kredensial Admin SDK. Domain `srv.auvalys.id` bukan endpoint aktif secara default; route baru aktif setelah backend dideploy dan domain dikonfigurasi.
-
-Gunakan Node.js 24.12.0 atau lebih baru. Firebase Admin dependency yang terkunci pada lockfile menetapkan versi minimum tersebut.
-
-Jalankan lokal setelah memasang dependency dan memberikan environment server:
+Runtime minimum disetel ke Node.js 22. Firebase Admin SDK ditambah override terkunci untuk `@firebase/util` agar rangkaian dependency yang digunakan tetap mendukung Node 22. Tetap jalankan smoke test Node 22 pada hosting sebelum rilis; jangan mengganti runtime produksi tanpa persetujuan.
 
 ```bash
 npm ci
 npm run check
-npm start
+npm test
 ```
 
-`npm run check` hanya menguji sintaks JavaScript. Login nyata membutuhkan Firebase Admin credentials dan database PostgreSQL. Belum ada bukti deployment, login Firebase nyata, uji migrasi akun lama, atau uji database produksi.
+Integration test database harus menggunakan database MariaDB lokal/terisolasi yang khusus untuk pengujian, misalnya `neiro_test`; jangan mengarahkan environment pengujian ke database Pterodactyl produksi. Untuk menjalankan server lokal, isi variabel Firebase dan database dari secret store lokal (jangan di-commit), lalu `npm start`.
+
+Panel Pterodactyl serta phpMyAdmin dapat diakses setelah pengguna login. Server `Yogami bot` terlihat di panel dengan uptime dan penggunaan resource; tidak ada console command, file, setting, restart, atau perubahan produksi. Runtime panel tidak dibuka karena tab startup dapat menampilkan environment secrets; Node.js 22 hanya diverifikasi dari keterangan pengguna dan diuji secara lokal dengan Node 22.23.4. Login Firebase nyata belum diuji karena kredensial Firebase nonproduksi tidak tersedia. Tidak ada migration/deployment test terhadap database produksi.
