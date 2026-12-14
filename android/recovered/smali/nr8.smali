@@ -833,6 +833,10 @@
 
     :cond_no_session
 
+    # v7 membawa Context untuk loadToken(); kembalikan ke integer sebelum
+    # dipakai sebagai argumen bitmask Lpr8 agar tipe register konsisten.
+    const/4 v7, 0x0
+
     new-instance v0, Lpr8;
 
     sget-object v1, Las8;->i0:Las8;
