@@ -953,28 +953,21 @@
     const/16 v18, 0x0
 
     .line 219
-    # Copy the final constructor arguments into a dedicated, typed register
-    # window. The recovered coroutine reuses v9..v17 across resume branches;
-    # passing that window directly makes ART merge stale reference types.
+    # Read constructor arguments directly from mr8 fields. The recovered
+    # coroutine reuses v9..v17 across resume branches, so their verifier types
+    # can merge with primitives even when the runtime value is an object.
     move-object/from16 v20, v8
-    move-object/from16 v21, v9
-    move-object/from16 v22, v10
-    move-object/from16 v23, v11
-    move-object/from16 v24, v12
-    move-object/from16 v25, v13
-    move-object/from16 v26, v14
-    move-object/from16 v27, v15
-    move/from16 v28, v16
-    move-object/from16 v29, v17
+    iget-object v21, v3, Lmr8;->n0:Ljava/lang/String;
+    iget-object v22, v3, Lmr8;->k0:Ljava/lang/String;
+    iget-object v23, v3, Lmr8;->o0:Ljava/lang/String;
+    iget-object v24, v3, Lmr8;->j0:Ljava/lang/String;
+    iget-object v25, v3, Lmr8;->l0:Lew7;
+    move-object/from16 v26, v2
+    iget-object v27, v3, Lmr8;->m0:Ljava/lang/String;
+    iget-boolean v28, v3, Lmr8;->p0:Z
+    iget-object v29, v3, Lmr8;->i0:Las;
     const/16 v30, 0x0
-    check-cast v21, Ljava/lang/String;
-    check-cast v22, Ljava/lang/String;
-    check-cast v23, Ljava/lang/String;
-    check-cast v24, Ljava/lang/String;
     check-cast v25, Lmz;
-    check-cast v26, Lbs8;
-    check-cast v27, Ljava/lang/String;
-    check-cast v29, Las;
     invoke-direct/range {v20 .. v30}, Lms0;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lmz;Lbs8;Ljava/lang/String;ZLas;Lrp1;)V
 
     .line 222
