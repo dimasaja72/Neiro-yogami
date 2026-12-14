@@ -515,7 +515,7 @@
 .end method
 
 .method public final d(Las;Ljava/lang/String;Ljava/lang/String;Lew7;ZLjava/lang/String;ZLsp1;)Ljava/lang/Object;
-    .locals 20
+    .locals 31
 
     .line 1
     move-object/from16 v0, p1
@@ -953,7 +953,29 @@
     const/16 v18, 0x0
 
     .line 219
-    invoke-direct/range {v8 .. v18}, Lms0;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lmz;Lbs8;Ljava/lang/String;ZLas;Lrp1;)V
+    # Copy the final constructor arguments into a dedicated, typed register
+    # window. The recovered coroutine reuses v9..v17 across resume branches;
+    # passing that window directly makes ART merge stale reference types.
+    move-object/from16 v20, v8
+    move-object/from16 v21, v9
+    move-object/from16 v22, v10
+    move-object/from16 v23, v11
+    move-object/from16 v24, v12
+    move-object/from16 v25, v13
+    move-object/from16 v26, v14
+    move-object/from16 v27, v15
+    move/from16 v28, v16
+    move-object/from16 v29, v17
+    const/16 v30, 0x0
+    check-cast v21, Ljava/lang/String;
+    check-cast v22, Ljava/lang/String;
+    check-cast v23, Ljava/lang/String;
+    check-cast v24, Ljava/lang/String;
+    check-cast v25, Lmz;
+    check-cast v26, Lbs8;
+    check-cast v27, Ljava/lang/String;
+    check-cast v29, Las;
+    invoke-direct/range {v20 .. v30}, Lms0;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lmz;Lbs8;Ljava/lang/String;ZLas;Lrp1;)V
 
     .line 222
     move/from16 v10, v16
