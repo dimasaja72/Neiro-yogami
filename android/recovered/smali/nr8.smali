@@ -515,7 +515,7 @@
 .end method
 
 .method public final d(Las;Ljava/lang/String;Ljava/lang/String;Lew7;ZLjava/lang/String;ZLsp1;)Ljava/lang/Object;
-    .locals 19
+    .locals 20
 
     .line 1
     move-object/from16 v0, p1
@@ -848,13 +848,15 @@
     :cond_has_session
 
     .line 160
-    move-object v11, v13
+    # Keep v11 reserved for the String argument passed to ms0. A dedicated
+    # temporary avoids a verifier merge with the coroutine resume branches.
+    move-object/from16 v19, v13
 
     .line 161
     move-object v13, v12
 
     .line 162
-    move-object v12, v11
+    move-object/from16 v12, v19
 
     .line 163
     move-object v11, v5
