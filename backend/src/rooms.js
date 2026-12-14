@@ -26,6 +26,26 @@ export function validateRoomId(value) {
   return value;
 }
 
+export function validateEventLimit(value) {
+  if (value === undefined) return 500;
+  const limit = Number(value);
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 500) {
+    throw Object.assign(new Error('limit must be an integer from 1 to 500'), { statusCode: 400, code: 'invalid_event_limit' });
+  }
+  return limit;
+}
+
+export function createEventPage(rows, cursor, currentRevision, limit = 500) {
+  const events = rows.slice(0, limit);
+  const nextCursor = events.length ? Number(events.at(-1).revision) : cursor;
+  return {
+    events,
+    revision: Number(currentRevision),
+    nextCursor,
+    hasMore: rows.length > limit
+  };
+}
+
 const roomSelect = `SELECT r.id, r.code, r.name, r.owner_account_id, r.status,
                            r.state, r.revision, r.created_at, r.updated_at
                     FROM neiro_rooms r`;
@@ -89,9 +109,9 @@ export async function createRoom(accountId, input) {
     }
     if (!code) throw Object.assign(new Error('Unable to allocate a unique room code'), { statusCode: 503, code: 'room_code_unavailable' });
     const id = newId();
-    await client.query('INSERT INTO neiro_rooms (id, code, name, owner_account_id, state) VALUES (?,?,?,?,?)', [id, code, name, accountId, state]);
+    await client.query('INSERT INTO neiro_rooms (id, code, name, owner_account_id, state, revision) VALUES (?,?,?,?,?,1)', [id, code, name, accountId, state]);
     await client.query('INSERT INTO neiro_room_members (room_id, account_id, role) VALUES (?,?,\'owner\')', [id, accountId]);
-    await client.query('INSERT INTO neiro_room_events (id, room_id, actor_account_id, event_type, payload, revision) VALUES (?,?,?,\'room.create\',?,0)', [newId(), id, accountId, { name, code }]);
+    await client.query('INSERT INTO neiro_room_events (id, room_id, actor_account_id, event_type, payload, revision) VALUES (?,?,?,\'room.create\',?,1)', [newId(), id, accountId, { name, code }]);
     await client.query('COMMIT');
     return getRoom(accountId, id);
   } catch (error) { await client.query('ROLLBACK'); throw error; }
@@ -180,13 +200,14 @@ export async function updateRoomState(accountId, roomId, input) {
   finally { client.release(); }
 }
 
-export async function listEvents(accountId, roomId, since = 0) {
+export async function listEvents(accountId, roomId, since = 0, limitValue) {
   const room = await getRoom(accountId, roomId);
   if (!room) return null;
   const cursor = Number(since);
   if (!Number.isSafeInteger(cursor) || cursor < 0) throw Object.assign(new Error('since must be a non-negative integer'), { statusCode: 400, code: 'invalid_event_cursor' });
-  const { rows } = await pool.query(`SELECT id, event_type AS \`type\`, actor_account_id AS \`actorAccountId\`, payload, revision, created_at AS \`createdAt\` FROM neiro_room_events WHERE room_id = ? AND revision > ? ORDER BY revision ASC, created_at ASC LIMIT 500`, [roomId, cursor]);
-  return { roomId, revision: room.revision, events: rows };
+  const limit = validateEventLimit(limitValue);
+  const { rows } = await pool.query(`SELECT id, event_type AS \`type\`, actor_account_id AS \`actorAccountId\`, payload, revision, created_at AS \`createdAt\` FROM neiro_room_events WHERE room_id = ? AND revision > ? ORDER BY revision ASC, created_at ASC, id ASC LIMIT ?`, [roomId, cursor, limit + 1]);
+  return { roomId, ...createEventPage(rows, cursor, room.revision, limit) };
 }
 
 export async function addSuggestion(accountId, roomId, input) {

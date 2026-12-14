@@ -14,13 +14,17 @@ Backend ini memverifikasi Firebase ID token dari project `neiro-yogami02`, menga
 - `/v1/rooms`: create/list/join/read/leave/end Room, update state, events, suggestions dan decisions.
 - `/v1/temu`: baca/simpan profil Temu, item, join Room, dan leave Room.
 
+`GET /v1/rooms/:roomId/events` accepts `since` (default `0`) and `limit` (default `500`, maksimum `500`). Response mempertahankan `revision` sebagai revision room terbaru, sementara `nextCursor` adalah revision event terakhir pada halaman ini dan harus dipakai sebagai `since` berikutnya; `hasMore` menunjukkan masih ada event lanjutan.
+
 Semua endpoint aplikasi yang memerlukan akun harus mengambil pemilik data dari `req.auth.accountId`. Jangan menerima `accountId` atau `userId` dari client untuk menentukan kepemilikan data.
 
 ## Database MariaDB
 
 Driver menggunakan `mysql2/promise`. Gunakan `DATABASE_URL` dengan skema `mysql://...` atau `mariadb://...`; opsi terpisah `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, dan `DB_NAME` tersedia bila URL tidak digunakan. Gunakan akun database dengan hak minimum dan koneksi TLS bila diwajibkan oleh penyedia.
 
-`sql/001_neiro_auth.sql` dan `ensureSchema()` berisi DDL MariaDB untuk sembilan tabel backend: `neiro_accounts`, `neiro_profiles`, `neiro_auth_sessions`, `neiro_auth_handoffs`, `neiro_rooms`, `neiro_room_members`, `neiro_room_events`, `neiro_room_suggestions`, dan `neiro_temu_profiles`. Pada 14 Desember 2026, metadata `s234_Bot` diperiksa secara read-only melalui phpMyAdmin: sembilan nama tabel tersebut ada pada MariaDB 10.6.23. Nama/panjang tipe kolom, nullability/default, collation tabel `utf8mb4_general_ci`, tipe ENUM/status, kolom JSON (alias LONGTEXT MariaDB), serta indeks utama/unik dan indeks pencarian yang ditampilkan telah dibandingkan dan DDL lokal diselaraskan. Tidak ada row data yang dibuka atau diekspor. Definisi referential actions foreign-key tidak diverifikasi satu per satu; tinjau lagi sebelum migration/deployment.
+`sql/001_neiro_auth.sql` dan `ensureSchema()` berisi DDL MariaDB untuk sembilan tabel backend: `neiro_accounts`, `neiro_profiles`, `neiro_auth_sessions`, `neiro_auth_handoffs`, `neiro_rooms`, `neiro_room_members`, `neiro_room_events`, `neiro_room_suggestions`, dan `neiro_temu_profiles`. Pada 14 Desember 2026, metadata `s234_Bot` diperiksa secara read-only melalui phpMyAdmin: sembilan nama tabel tersebut ada pada MariaDB 10.6.23. Nama/panjang tipe kolom, nullability/default, collation tabel `utf8mb4_general_ci`, tipe ENUM/status, kolom JSON (alias LONGTEXT MariaDB), serta indeks utama/unik dan indeks pencarian yang ditampilkan telah dibandingkan dan DDL lokal diselaraskan. Baris data tidak dibuka saat pemeriksaan struktur. Definisi referential actions foreign-key tidak diverifikasi satu per satu; tinjau lagi sebelum migration/deployment.
+
+Saat startup normal, server hanya menjalankan `SELECT 1` untuk readiness dan tidak membuat/mengubah tabel. Set `AUTO_CREATE_SCHEMA=true` hanya pada environment baru/terisolasi yang memang secara eksplisit mengizinkan bootstrap DDL; jangan aktifkan pada database produksi yang telah ada.
 
 DDL memakai `CHAR(36)` untuk UUID, `DATETIME(3)`, JSON MariaDB, InnoDB, serta indeks/FK. JSON dikirim sebagai JSON text melalui driver dan diparse saat dibaca. Room members dimuat melalui query terpisah, bukan PostgreSQL `jsonb_agg`. Upsert menggunakan `ON DUPLICATE KEY UPDATE`; operasi yang sebelumnya memakai `RETURNING` kini melakukan SELECT setelah perubahan dalam transaksi.
 

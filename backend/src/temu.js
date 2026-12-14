@@ -3,6 +3,16 @@ import { joinRoom } from './rooms.js';
 
 const objectOrEmpty = (value) => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 
+export function normalizeTemuItems(snapshot) {
+  const items = Array.isArray(snapshot?.items) ? snapshot.items : [];
+  return items.map((entry, index) => {
+    const item = objectOrEmpty(entry);
+    const rawId = item.id;
+    const id = rawId === undefined || rawId === null || String(rawId).trim() === '' ? String(index) : String(rawId);
+    return { ...item, id };
+  });
+}
+
 export async function getTemuProfile(accountId) {
   const { rows } = await pool.query('SELECT account_id AS `accountId`, snapshot, updated_at AS `updatedAt` FROM neiro_temu_profiles WHERE account_id = ?', [accountId]);
   return rows[0] ?? { accountId, snapshot: {}, updatedAt: null };
@@ -22,9 +32,7 @@ export async function saveTemuProfile(accountId, input) {
 
 export async function listTemuItems(accountId) {
   const profile = await getTemuProfile(accountId);
-  const snapshot = objectOrEmpty(profile.snapshot);
-  const items = Array.isArray(snapshot.items) ? snapshot.items : [];
-  return items.slice(0, 500).map((item, index) => ({ id: String(item.id ?? index), ...objectOrEmpty(item) }));
+  return normalizeTemuItems(objectOrEmpty(profile.snapshot));
 }
 
 export async function joinTemuRoom(accountId, input) {

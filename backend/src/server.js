@@ -156,7 +156,7 @@ app.patch('/v1/rooms/:roomId/state', async (req, res, next) => {
 });
 app.get('/v1/rooms/:roomId/events', async (req, res, next) => {
   try {
-    const result = await listEvents(req.auth.accountId, validateRoomId(req.params.roomId), req.query.since ?? 0);
+    const result = await listEvents(req.auth.accountId, validateRoomId(req.params.roomId), req.query.since ?? 0, req.query.limit);
     if (!result) return res.status(404).json({ error: { code: 'room_not_found', message: 'Room not found' } });
     return res.json(result);
   } catch (error) { return next(error); }
@@ -194,5 +194,6 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error('PORT or SERVER_PORT must be an integer from 1 to 65535');
 }
 if (process.env.NODE_ENV !== 'test') {
-  ensureSchema().then(() => app.listen(port, () => console.log(`Neiro auth server listening on :${port}`))).catch((error) => { console.error(error); process.exit(1); });
+  const databaseReady = process.env.AUTO_CREATE_SCHEMA === 'true' ? ensureSchema() : checkDatabase();
+  databaseReady.then(() => app.listen(port, () => console.log(`Neiro auth server listening on :${port}`))).catch((error) => { console.error(error); process.exit(1); });
 }
