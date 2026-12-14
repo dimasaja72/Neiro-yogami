@@ -54,7 +54,7 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https"/>
-                <data android:host="srv.auvalys.id"/>
+                <data android:host="yogami.my.id"/>
                 <data android:pathPrefix="/t/"/>
             </intent-filter>
             <intent-filter>
@@ -68,7 +68,7 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https"/>
-                <data android:host="srv.auvalys.id"/>
+                <data android:host="yogami.my.id"/>
                 <data android:pathPrefix="/r/"/>
             </intent-filter>
             <intent-filter>
@@ -82,7 +82,7 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https"/>
-                <data android:host="srv.auvalys.id"/>
+                <data android:host="yogami.my.id"/>
                 <data android:pathPrefix="/p/"/>
             </intent-filter>
         </activity>
