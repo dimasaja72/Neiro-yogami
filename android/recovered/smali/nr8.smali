@@ -520,8 +520,6 @@
     .line 1
     move-object/from16 v0, p1
 
-    iget-object v18, v0, Las;->a:Landroid/content/Context;
-
     .line 3
     move/from16 v1, p5
 
@@ -782,14 +780,14 @@
 
     .line 156
     :goto_1
-    iget-object v18, v15, Las;->a:Landroid/content/Context;
+    iget-object v7, v15, Las;->a:Landroid/content/Context;
 
     check-cast v2, Lbs8;
 
     .line 158
     if-nez v2, :cond_has_session
 
-    invoke-static/range {v18 .. v18}, Lcom/neiro/music/auth/NeiroSession;->loadToken(Landroid/content/Context;)Ljava/lang/String;
+    invoke-static {v7}, Lcom/neiro/music/auth/NeiroSession;->loadToken(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v8
 
