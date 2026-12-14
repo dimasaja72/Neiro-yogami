@@ -957,15 +957,23 @@
     # coroutine reuses v9..v17 across resume branches, so their verifier types
     # can merge with primitives even when the runtime value is an object.
     move-object/from16 v20, v8
-    iget-object v21, v3, Lmr8;->n0:Ljava/lang/String;
-    iget-object v22, v3, Lmr8;->k0:Ljava/lang/String;
-    iget-object v23, v3, Lmr8;->o0:Ljava/lang/String;
-    iget-object v24, v3, Lmr8;->j0:Ljava/lang/String;
-    iget-object v25, v3, Lmr8;->l0:Lew7;
+    iget-object v0, v3, Lmr8;->n0:Ljava/lang/String;
+    move-object/from16 v21, v0
+    iget-object v0, v3, Lmr8;->k0:Ljava/lang/String;
+    move-object/from16 v22, v0
+    iget-object v0, v3, Lmr8;->o0:Ljava/lang/String;
+    move-object/from16 v23, v0
+    iget-object v0, v3, Lmr8;->j0:Ljava/lang/String;
+    move-object/from16 v24, v0
+    iget-object v0, v3, Lmr8;->l0:Lew7;
+    move-object/from16 v25, v0
     move-object/from16 v26, v2
-    iget-object v27, v3, Lmr8;->m0:Ljava/lang/String;
-    iget-boolean v28, v3, Lmr8;->p0:Z
-    iget-object v29, v3, Lmr8;->i0:Las;
+    iget-object v0, v3, Lmr8;->m0:Ljava/lang/String;
+    move-object/from16 v27, v0
+    iget-boolean v0, v3, Lmr8;->p0:Z
+    move/from16 v28, v0
+    iget-object v0, v3, Lmr8;->i0:Las;
+    move-object/from16 v29, v0
     const/16 v30, 0x0
     check-cast v25, Lmz;
     invoke-direct/range {v20 .. v30}, Lms0;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lmz;Lbs8;Ljava/lang/String;ZLas;Lrp1;)V
