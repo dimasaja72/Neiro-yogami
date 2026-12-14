@@ -783,7 +783,55 @@
     check-cast v2, Lbs8;
 
     .line 158
-    if-eqz v2, :cond_5
+    if-nez v2, :cond_has_session
+
+    invoke-static {v12}, Lcom/neiro/music/auth/NeiroSession;->loadToken(Landroid/content/Context;)Ljava/lang/String;
+
+    move-result-object v8
+
+    if-eqz v8, :cond_no_session
+
+    invoke-virtual {v8}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v0
+
+    if-nez v0, :cond_no_session
+
+    new-instance v0, Lbs8;
+
+    const-string v1, "neiro"
+
+    const-string v2, "neiro"
+
+    move-object v3, v8
+
+    const-wide/16 v4, 0x0
+
+    const-string v6, "neiro"
+
+    const-string v7, "neiro"
+
+    const-string v8, "neiro"
+
+    invoke-direct/range {v0 .. v8}, Lbs8;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+
+    move-object v2, v0
+
+    move-object/from16 v8, p6
+
+    goto :cond_has_session
+
+    :cond_no_session
+
+    new-instance v0, Lpr8;
+
+    sget-object v1, Las8;->i0:Las8;
+
+    invoke-direct {v0, v1, v7, v6}, Lpr8;-><init>(Las8;II)V
+
+    throw v0
+
+    :cond_has_session
 
     .line 160
     move-object v11, v13
@@ -817,18 +865,6 @@
     goto :goto_3
 
     .line 172
-    :cond_5
-    new-instance v0, Lpr8;
-
-    .line 174
-    sget-object v1, Las8;->i0:Las8;
-
-    .line 176
-    invoke-direct {v0, v1, v7, v6}, Lpr8;-><init>(Las8;II)V
-
-    .line 179
-    throw v0
-
     .line 180
     :cond_6
     move-object/from16 v13, p2

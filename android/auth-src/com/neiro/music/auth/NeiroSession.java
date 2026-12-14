@@ -14,7 +14,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
 /** Stores the server-issued NEIRO session token outside plain-text preferences. */
-final class NeiroSession {
+public final class NeiroSession {
     private static final String STORE = "neiro_session";
     private static final String KEY = "neiro_api_session";
     private static final String KEYSTORE = "AndroidKeyStore";
@@ -72,7 +72,7 @@ final class NeiroSession {
         return new String(cipher.doFinal(Base64.getDecoder().decode(parts[1])), StandardCharsets.UTF_8);
     }
 
-    static String loadToken(Context context) {
+    public static String loadToken(Context context) {
         try {
             String packed = context.getSharedPreferences(STORE, Context.MODE_PRIVATE).getString(TOKEN, "");
             if (packed == null || packed.isEmpty()) return "";
