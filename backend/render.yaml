@@ -1,3 +1,5 @@
+# Optional Render blueprint for deployments with an externally managed MariaDB.
+# This project targets Pterodactyl; this file does not provision a database.
 services:
   - type: web
     name: neiro-auth-server

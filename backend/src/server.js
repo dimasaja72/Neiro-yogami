@@ -189,7 +189,10 @@ app.use((error, _req, res, _next) => {
 
 export default app;
 
-const port = Number(process.env.PORT || 8080);
+const port = Number(process.env.PORT || process.env.SERVER_PORT || 8080);
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error('PORT or SERVER_PORT must be an integer from 1 to 65535');
+}
 if (process.env.NODE_ENV !== 'test') {
   ensureSchema().then(() => app.listen(port, () => console.log(`Neiro auth server listening on :${port}`))).catch((error) => { console.error(error); process.exit(1); });
 }

@@ -1,8 +1,81 @@
 import crypto from 'node:crypto';
-import pg from 'pg';
-const { Pool } = pg;
+import mysql from 'mysql2/promise';
 
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const databaseUrl = process.env.DATABASE_URL;
+if (databaseUrl && !/^(?:mysql|mariadb):\/\//i.test(databaseUrl)) {
+  throw new Error('DATABASE_URL must use the mysql:// or mariadb:// scheme');
+}
+
+const poolOptions = databaseUrl
+  ? (() => {
+      const parsed = new URL(databaseUrl.replace(/^mariadb:/i, 'mysql:'));
+      return {
+        host: parsed.hostname,
+        port: Number(parsed.port || 3306),
+        user: decodeURIComponent(parsed.username),
+        password: decodeURIComponent(parsed.password),
+        database: decodeURIComponent(parsed.pathname.replace(/^\//, '')),
+        charset: 'utf8mb4',
+        ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false' } : undefined
+      };
+    })()
+  : {
+      host: process.env.DB_HOST || '127.0.0.1',
+      port: Number(process.env.DB_PORT || 3306),
+      user: process.env.DB_USER || 'neiro',
+      password: process.env.DB_PASSWORD || '',
+      database: process.env.DB_NAME || 'neiro',
+      charset: 'utf8mb4',
+      ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false' } : undefined
+    };
+
+const rawPool = mysql.createPool({
+  ...poolOptions,
+  waitForConnections: true,
+  connectionLimit: Number(process.env.DB_POOL_SIZE || 10),
+  queueLimit: 0,
+  timezone: 'Z',
+  dateStrings: false,
+  supportBigNumbers: true,
+  bigNumberStrings: false,
+  decimalNumbers: true
+});
+
+const jsonColumns = new Set(['state', 'payload', 'snapshot', 'members']);
+function normalizeRow(row) {
+  for (const [key, value] of Object.entries(row)) {
+    if (jsonColumns.has(key) && typeof value === 'string') {
+      try { row[key] = JSON.parse(value); } catch { /* Preserve malformed legacy text for the caller to handle. */ }
+    }
+    if (key === 'is_public' && value !== null) row[key] = Boolean(value);
+  }
+  return row;
+}
+
+async function execute(connection, sql, params = []) {
+  const values = params.map((value) => value && typeof value === 'object' && !(value instanceof Date) && !Buffer.isBuffer(value) && !Array.isArray(value)
+    ? JSON.stringify(value)
+    : value);
+  const [result] = await connection.query(sql, values);
+  if (Array.isArray(result)) {
+    const rows = result.map(normalizeRow);
+    return { rows, rowCount: rows.length };
+  }
+  return { rows: [], rowCount: result.affectedRows ?? 0, insertId: result.insertId };
+}
+
+export const pool = {
+  query(sql, params = []) { return execute(rawPool, sql, params); },
+  async connect() {
+    const connection = await rawPool.getConnection();
+    return {
+      query(sql, params = []) { return execute(connection, sql, params); },
+      release() { connection.release(); }
+    };
+  },
+  end() { return rawPool.end(); }
+};
+
 const hash = (value) => crypto.createHash('sha256').update(value).digest('hex');
 const newId = () => crypto.randomUUID();
 
@@ -11,115 +84,127 @@ export async function checkDatabase() {
   return true;
 }
 
+// MariaDB dialect for the nine NEIRO-owned tables. Metadata was reviewed read-only;
+// verify FK actions and deployment-specific compatibility before any production DDL.
+const schemaStatements = [
+  `CREATE TABLE IF NOT EXISTS neiro_accounts (
+    id CHAR(36) PRIMARY KEY,
+    firebase_uid VARCHAR(255) NOT NULL UNIQUE,
+    email VARCHAR(320) NULL,
+    display_name VARCHAR(255) NULL,
+    avatar_url TEXT NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    last_login_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci`,
+  `CREATE TABLE IF NOT EXISTS neiro_profiles (
+    account_id CHAR(36) PRIMARY KEY,
+    username VARCHAR(100) NULL UNIQUE,
+    bio TEXT NULL,
+    is_public BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    CONSTRAINT neiro_profiles_account_fk FOREIGN KEY (account_id) REFERENCES neiro_accounts(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci`,
+  `CREATE TABLE IF NOT EXISTS neiro_auth_sessions (
+    id CHAR(36) PRIMARY KEY,
+    account_id CHAR(36) NOT NULL,
+    token_hash CHAR(64) NOT NULL UNIQUE,
+    expires_at DATETIME(3) NOT NULL,
+    revoked_at DATETIME(3) NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    KEY neiro_auth_sessions_active_idx (token_hash, expires_at, revoked_at),
+    CONSTRAINT neiro_auth_sessions_account_fk FOREIGN KEY (account_id) REFERENCES neiro_accounts(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci`,
+  `CREATE TABLE IF NOT EXISTS neiro_auth_handoffs (
+    id CHAR(36) PRIMARY KEY,
+    account_id CHAR(36) NOT NULL,
+    firebase_uid VARCHAR(255) NOT NULL,
+    code_hash CHAR(64) NOT NULL UNIQUE,
+    expires_at DATETIME(3) NOT NULL,
+    used_at DATETIME(3) NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    CONSTRAINT neiro_auth_handoffs_account_fk FOREIGN KEY (account_id) REFERENCES neiro_accounts(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci`,
+  `CREATE TABLE IF NOT EXISTS neiro_rooms (
+    id CHAR(36) PRIMARY KEY,
+    code VARCHAR(12) NOT NULL UNIQUE,
+    name VARCHAR(80) NOT NULL,
+    owner_account_id CHAR(36) NOT NULL,
+    status ENUM('active', 'ended') NOT NULL DEFAULT 'active',
+    state JSON NOT NULL,
+    revision BIGINT NOT NULL DEFAULT 0,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    KEY neiro_rooms_status_idx (status, updated_at),
+    CONSTRAINT neiro_rooms_owner_fk FOREIGN KEY (owner_account_id) REFERENCES neiro_accounts(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci`,
+  `CREATE TABLE IF NOT EXISTS neiro_room_members (
+    room_id CHAR(36) NOT NULL,
+    account_id CHAR(36) NOT NULL,
+    role ENUM('owner', 'member') NOT NULL DEFAULT 'member',
+    joined_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    left_at DATETIME(3) NULL,
+    PRIMARY KEY (room_id, account_id),
+    KEY neiro_room_members_account_idx (account_id, left_at),
+    CONSTRAINT neiro_room_members_room_fk FOREIGN KEY (room_id) REFERENCES neiro_rooms(id) ON DELETE CASCADE,
+    CONSTRAINT neiro_room_members_account_fk FOREIGN KEY (account_id) REFERENCES neiro_accounts(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci`,
+  `CREATE TABLE IF NOT EXISTS neiro_room_events (
+    id CHAR(36) PRIMARY KEY,
+    room_id CHAR(36) NOT NULL,
+    actor_account_id CHAR(36) NOT NULL,
+    event_type VARCHAR(80) NOT NULL,
+    payload JSON NOT NULL,
+    revision BIGINT NOT NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    KEY neiro_room_events_cursor_idx (room_id, revision, created_at),
+    CONSTRAINT neiro_room_events_room_fk FOREIGN KEY (room_id) REFERENCES neiro_rooms(id) ON DELETE CASCADE,
+    CONSTRAINT neiro_room_events_actor_fk FOREIGN KEY (actor_account_id) REFERENCES neiro_accounts(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci`,
+  `CREATE TABLE IF NOT EXISTS neiro_room_suggestions (
+    id CHAR(36) PRIMARY KEY,
+    room_id CHAR(36) NOT NULL,
+    account_id CHAR(36) NOT NULL,
+    payload JSON NOT NULL,
+    status ENUM('pending', 'accepted', 'rejected') NOT NULL DEFAULT 'pending',
+    decided_by CHAR(36) NULL,
+    decided_at DATETIME(3) NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    KEY neiro_room_suggestions_room_idx (room_id, created_at),
+    CONSTRAINT neiro_room_suggestions_room_fk FOREIGN KEY (room_id) REFERENCES neiro_rooms(id) ON DELETE CASCADE,
+    CONSTRAINT neiro_room_suggestions_account_fk FOREIGN KEY (account_id) REFERENCES neiro_accounts(id) ON DELETE CASCADE,
+    CONSTRAINT neiro_room_suggestions_decider_fk FOREIGN KEY (decided_by) REFERENCES neiro_accounts(id) ON DELETE SET NULL
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci`,
+  `CREATE TABLE IF NOT EXISTS neiro_temu_profiles (
+    account_id CHAR(36) PRIMARY KEY,
+    snapshot JSON NOT NULL,
+    updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    CONSTRAINT neiro_temu_profiles_account_fk FOREIGN KEY (account_id) REFERENCES neiro_accounts(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci`
+];
+
 export async function ensureSchema() {
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS neiro_accounts (
-      id uuid PRIMARY KEY,
-      firebase_uid text NOT NULL UNIQUE,
-      email text,
-      display_name text,
-      avatar_url text,
-      created_at timestamptz NOT NULL DEFAULT now(),
-      updated_at timestamptz NOT NULL DEFAULT now(),
-      last_login_at timestamptz NOT NULL DEFAULT now()
-    );
-    CREATE TABLE IF NOT EXISTS neiro_profiles (
-      account_id uuid PRIMARY KEY REFERENCES neiro_accounts(id) ON DELETE CASCADE,
-      username text UNIQUE,
-      bio text,
-      is_public boolean NOT NULL DEFAULT true,
-      created_at timestamptz NOT NULL DEFAULT now(),
-      updated_at timestamptz NOT NULL DEFAULT now()
-    );
-    CREATE TABLE IF NOT EXISTS neiro_auth_sessions (
-      id uuid PRIMARY KEY,
-      account_id uuid NOT NULL REFERENCES neiro_accounts(id) ON DELETE CASCADE,
-      token_hash text NOT NULL UNIQUE,
-      expires_at timestamptz NOT NULL,
-      revoked_at timestamptz,
-      created_at timestamptz NOT NULL DEFAULT now()
-    );
-    CREATE TABLE IF NOT EXISTS neiro_auth_handoffs (
-      id uuid PRIMARY KEY,
-      account_id uuid NOT NULL REFERENCES neiro_accounts(id) ON DELETE CASCADE,
-      firebase_uid text NOT NULL,
-      code_hash text NOT NULL UNIQUE,
-      expires_at timestamptz NOT NULL,
-      used_at timestamptz,
-      created_at timestamptz NOT NULL DEFAULT now()
-    );
-    CREATE INDEX IF NOT EXISTS neiro_auth_sessions_active_idx
-      ON neiro_auth_sessions(token_hash, expires_at) WHERE revoked_at IS NULL;
-    CREATE TABLE IF NOT EXISTS neiro_rooms (
-      id uuid PRIMARY KEY,
-      code text NOT NULL UNIQUE,
-      name text NOT NULL,
-      owner_account_id uuid NOT NULL REFERENCES neiro_accounts(id) ON DELETE CASCADE,
-      status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'ended')),
-      state jsonb NOT NULL DEFAULT '{}'::jsonb,
-      revision bigint NOT NULL DEFAULT 0,
-      created_at timestamptz NOT NULL DEFAULT now(),
-      updated_at timestamptz NOT NULL DEFAULT now()
-    );
-    CREATE TABLE IF NOT EXISTS neiro_room_members (
-      room_id uuid NOT NULL REFERENCES neiro_rooms(id) ON DELETE CASCADE,
-      account_id uuid NOT NULL REFERENCES neiro_accounts(id) ON DELETE CASCADE,
-      role text NOT NULL DEFAULT 'member' CHECK (role IN ('owner', 'member')),
-      joined_at timestamptz NOT NULL DEFAULT now(),
-      left_at timestamptz,
-      PRIMARY KEY (room_id, account_id)
-    );
-    CREATE INDEX IF NOT EXISTS neiro_room_members_account_idx
-      ON neiro_room_members(account_id, left_at);
-    CREATE TABLE IF NOT EXISTS neiro_room_events (
-      id uuid PRIMARY KEY,
-      room_id uuid NOT NULL REFERENCES neiro_rooms(id) ON DELETE CASCADE,
-      actor_account_id uuid NOT NULL REFERENCES neiro_accounts(id) ON DELETE CASCADE,
-      event_type text NOT NULL,
-      payload jsonb NOT NULL DEFAULT '{}'::jsonb,
-      revision bigint NOT NULL,
-      created_at timestamptz NOT NULL DEFAULT now()
-    );
-    CREATE INDEX IF NOT EXISTS neiro_room_events_cursor_idx
-      ON neiro_room_events(room_id, revision, created_at);
-    CREATE TABLE IF NOT EXISTS neiro_room_suggestions (
-      id uuid PRIMARY KEY,
-      room_id uuid NOT NULL REFERENCES neiro_rooms(id) ON DELETE CASCADE,
-      account_id uuid NOT NULL REFERENCES neiro_accounts(id) ON DELETE CASCADE,
-      payload jsonb NOT NULL,
-      status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'rejected')),
-      decided_by uuid REFERENCES neiro_accounts(id) ON DELETE SET NULL,
-      decided_at timestamptz,
-      created_at timestamptz NOT NULL DEFAULT now()
-    );
-    CREATE INDEX IF NOT EXISTS neiro_room_suggestions_room_idx
-      ON neiro_room_suggestions(room_id, created_at);
-    CREATE TABLE IF NOT EXISTS neiro_temu_profiles (
-      account_id uuid PRIMARY KEY REFERENCES neiro_accounts(id) ON DELETE CASCADE,
-      snapshot jsonb NOT NULL DEFAULT '{}'::jsonb,
-      updated_at timestamptz NOT NULL DEFAULT now()
-    );
-  `);
+  for (const statement of schemaStatements) await pool.query(statement);
 }
 
 export async function upsertFirebaseAccount(decoded) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const result = await client.query(`
-      INSERT INTO neiro_accounts (id, firebase_uid, email, display_name, avatar_url)
-      VALUES ($1, $2, $3, $4, $5)
-      ON CONFLICT (firebase_uid) DO UPDATE SET
-        email = EXCLUDED.email,
-        display_name = COALESCE(EXCLUDED.display_name, neiro_accounts.display_name),
-        avatar_url = COALESCE(EXCLUDED.avatar_url, neiro_accounts.avatar_url),
-        updated_at = now(), last_login_at = now()
-      RETURNING id
-    `, [newId(), decoded.uid, decoded.email ?? null, decoded.name ?? null, decoded.picture ?? null]);
-    const accountId = result.rows[0].id;
     await client.query(`
-      INSERT INTO neiro_profiles (account_id) VALUES ($1) ON CONFLICT (account_id) DO NOTHING
-    `, [accountId]);
+      INSERT INTO neiro_accounts (id, firebase_uid, email, display_name, avatar_url)
+      VALUES (?, ?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE
+        email = VALUES(email),
+        display_name = COALESCE(VALUES(display_name), display_name),
+        avatar_url = COALESCE(VALUES(avatar_url), avatar_url),
+        updated_at = CURRENT_TIMESTAMP(3), last_login_at = CURRENT_TIMESTAMP(3)
+    `, [newId(), decoded.uid, decoded.email ?? null, decoded.name ?? null, decoded.picture ?? null]);
+    const account = await client.query('SELECT id FROM neiro_accounts WHERE firebase_uid = ?', [decoded.uid]);
+    if (!account.rows[0]) throw new Error('Account upsert completed without a matching Firebase UID');
+    const accountId = account.rows[0].id;
+    await client.query('INSERT INTO neiro_profiles (account_id) VALUES (?) ON DUPLICATE KEY UPDATE account_id = VALUES(account_id)', [accountId]);
     await client.query('COMMIT');
     return getAccountById(accountId);
   } catch (error) { await client.query('ROLLBACK'); throw error; }
@@ -131,7 +216,7 @@ export async function getAccountById(id) {
     SELECT a.id, a.firebase_uid, a.email, a.display_name, a.avatar_url,
            p.username, p.bio, p.is_public
     FROM neiro_accounts a JOIN neiro_profiles p ON p.account_id = a.id
-    WHERE a.id = $1
+    WHERE a.id = ?
   `, [id]);
   return rows[0] ?? null;
 }
@@ -140,7 +225,7 @@ export async function createSession(accountId) {
   const raw = `nrs_${crypto.randomBytes(32).toString('base64url')}`;
   const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
   await pool.query(
-    'INSERT INTO neiro_auth_sessions (id, account_id, token_hash, expires_at) VALUES ($1,$2,$3,$4)',
+    'INSERT INTO neiro_auth_sessions (id, account_id, token_hash, expires_at) VALUES (?,?,?,?)',
     [newId(), accountId, hash(raw), expiresAt]
   );
   return { token: raw, expiresAt: expiresAt.toISOString() };
@@ -153,20 +238,20 @@ export async function accountFromSession(raw) {
     FROM neiro_auth_sessions s
     JOIN neiro_accounts a ON a.id = s.account_id
     JOIN neiro_profiles p ON p.account_id = a.id
-    WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > now()
+    WHERE s.token_hash = ? AND s.revoked_at IS NULL AND s.expires_at > CURRENT_TIMESTAMP(3)
   `, [hash(raw)]);
   return rows[0] ?? null;
 }
 
 export async function revokeSession(raw) {
-  await pool.query('UPDATE neiro_auth_sessions SET revoked_at = now() WHERE token_hash = $1 AND revoked_at IS NULL', [hash(raw)]);
+  await pool.query('UPDATE neiro_auth_sessions SET revoked_at = CURRENT_TIMESTAMP(3) WHERE token_hash = ? AND revoked_at IS NULL', [hash(raw)]);
 }
 
 export async function issueHandoffCode(accountId, firebaseUid) {
   const raw = `nhc_${crypto.randomBytes(32).toString('base64url')}`;
   const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
   await pool.query(
-    'INSERT INTO neiro_auth_handoffs (id, account_id, firebase_uid, code_hash, expires_at) VALUES ($1,$2,$3,$4,$5)',
+    'INSERT INTO neiro_auth_handoffs (id, account_id, firebase_uid, code_hash, expires_at) VALUES (?,?,?,?,?)',
     [newId(), accountId, firebaseUid, hash(raw), expiresAt]
   );
   return { code: raw, expiresAt: expiresAt.toISOString() };
@@ -182,8 +267,8 @@ export async function consumeHandoffCode(raw) {
       FROM neiro_auth_handoffs h
       JOIN neiro_accounts a ON a.id = h.account_id
       JOIN neiro_profiles p ON p.account_id = a.id
-      WHERE h.code_hash = $1 AND h.used_at IS NULL AND h.expires_at > now()
-      FOR UPDATE OF h
+      WHERE h.code_hash = ? AND h.used_at IS NULL AND h.expires_at > CURRENT_TIMESTAMP(3)
+      FOR UPDATE
     `, [hash(raw)]);
     if (!result.rows[0]) {
       await client.query('ROLLBACK');
@@ -202,17 +287,17 @@ export async function consumeHandoffCode(raw) {
       bio: result.rows[0].bio,
       is_public: result.rows[0].is_public
     };
-    await client.query('UPDATE neiro_auth_handoffs SET used_at = now() WHERE code_hash = $1', [hash(raw)]);
+    await client.query('UPDATE neiro_auth_handoffs SET used_at = CURRENT_TIMESTAMP(3) WHERE code_hash = ?', [hash(raw)]);
     const sessionRaw = `nrs_${crypto.randomBytes(32).toString('base64url')}`;
     const sessionExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
     await client.query(
-      'INSERT INTO neiro_auth_sessions (id, account_id, token_hash, expires_at) VALUES ($1,$2,$3,$4)',
+      'INSERT INTO neiro_auth_sessions (id, account_id, token_hash, expires_at) VALUES (?,?,?,?)',
       [newId(), account.id, hash(sessionRaw), sessionExpiresAt]
     );
     await client.query('COMMIT');
     return { account, session: { token: sessionRaw, expiresAt: sessionExpiresAt.toISOString() } };
   } catch (error) {
-    if (client) await client.query('ROLLBACK').catch(() => {});
+    await client.query('ROLLBACK').catch(() => {});
     throw error;
   } finally { client.release(); }
 }
