@@ -702,6 +702,8 @@
     .line 110
     iget-object v12, v0, Las;->a:Landroid/content/Context;
 
+    move-object/from16 v18, v12
+
     .line 112
     iput-object v0, v3, Lmr8;->i0:Las;
 
@@ -785,7 +787,7 @@
     .line 158
     if-nez v2, :cond_has_session
 
-    invoke-static {v12}, Lcom/neiro/music/auth/NeiroSession;->loadToken(Landroid/content/Context;)Ljava/lang/String;
+    invoke-static {v18}, Lcom/neiro/music/auth/NeiroSession;->loadToken(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v8
 
