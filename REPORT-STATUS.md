@@ -62,3 +62,12 @@ APK sumber tidak memuat Firebase Auth/Google Sign-In SDK Android maupun project 
 
 - Splash sekarang selalu meneruskan ke `FirebaseLoginActivity`, bukan menganggap refresh token tersimpan otomatis valid. Activity memperbarui sesi melalui Firebase Secure Token API sebelum membuka home; refresh token tidak valid dibuang dan pengguna diminta login ulang. Pemilih akun Google meminta pemilihan akun sehingga akun lama dapat diganti.
 - Build source berubah; uji login nyata tetap memerlukan pemasangan di perangkat Android dengan Google Play Services dan provider Google Firebase aktif.
+
+
+## Perbaikan lanjutan 2026-12-14
+
+- Mengganti pemilihan token OAuth lama berbasis `AccountManager` dengan Google Sign-In resmi Google Play services, meminta OAuth ID token menggunakan OAuth web client ID Firebase, lalu menukar ID token tersebut melalui Firebase Authentication. Guest login tetap tersedia.
+- Memperpendek timeout jaringan dan memperjelas pesan untuk timeout/kesalahan konfigurasi OAuth. Refresh token Firebase sekarang dienkripsi AES-GCM menggunakan Android Keystore; token plaintext lama dienkripsi saat dibaca dan ID token tidak lagi disimpan lokal. Sesi opaque API NEIRO tetap terenkripsi.
+- Workflow membangun helper OAuth bersama dependensi resmi Google Auth SDK melalui Gradle. Build lokal tidak tersedia di sandbox karena Android SDK tidak terpasang; hasil release perlu diverifikasi dari workflow GitHub dan dipasang pada perangkat Android.
+- Backend produksi sudah merespons `/healthz` dan `/readyz` dengan status sehat; database ready dan tidak disentuh.
+- Login real-device tetap bergantung pada provider Google Firebase yang aktif dan SHA-1 signing key rilis yang telah didaftarkan pada OAuth Android.

@@ -1,0 +1,24 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.neiro.music.authbuild'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.neiro.music.authbuild'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+
+    sourceSets {
+        main.java.srcDirs += ['../../auth-src', "$buildDir/generated/authConfig"]
+    }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-auth:21.4.0'
+}

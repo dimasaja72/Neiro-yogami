@@ -1,9 +1,5 @@
 package com.neiro.music.auth;
 
-import android.accounts.Account;
-import android.accounts.AccountManager;
-import android.accounts.AccountManagerCallback;
-import android.accounts.AccountManagerFuture;
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Color;
@@ -20,7 +16,12 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
+
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.common.api.ApiException;
 
 import org.json.JSONObject;
 
@@ -35,13 +36,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Google sign-in gate for NEIRO only. YouTube/YouTube Music auth is untouched. */
+/** Google Sign-In (Play services) gate for NEIRO only. YouTube auth is untouched. */
 public final class FirebaseLoginActivity extends Activity {
-    private static final int REQUEST_ACCOUNT = 701;
+    private static final int REQUEST_GOOGLE_SIGN_IN = 701;
     private static final String PREFS = "neiro_firebase_auth";
     private static final String REFRESH_TOKEN = "refresh_token";
     private static final String GUEST_MODE = "guest_mode";
-    private static final String SCOPES = "oauth2:https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile";
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
     private Button signIn;
@@ -55,8 +55,7 @@ public final class FirebaseLoginActivity extends Activity {
         getWindow().setNavigationBarColor(Color.rgb(8, 9, 12));
         buildScreen();
 
-        // Never trust a non-empty token by itself: refresh it with Firebase before entering the app.
-        String refreshToken = getSharedPreferences(PREFS, MODE_PRIVATE).getString(REFRESH_TOKEN, "");
+        String refreshToken = NeiroSession.loadSecret(this, REFRESH_TOKEN);
         if (refreshToken != null && !refreshToken.isEmpty()) {
             setBusy(true, "Memeriksa sesi akun Google…");
             refreshFirebaseSession(refreshToken);
@@ -93,7 +92,7 @@ public final class FirebaseLoginActivity extends Activity {
         root.addView(title, titleParams);
 
         TextView description = new TextView(this);
-        description.setText("Jangan lupa login akun Google untuk menggunakan fitur NEIRO. Kamu tetap bisa melewati login untuk masuk ke beranda dan mendengarkan musik. Fitur Dengar Bersama memerlukan akun Google.");
+        description.setText("Login Google untuk menghubungkan akun NEIRO. Kamu tetap bisa melewati login dan mendengarkan musik. Fitur Dengar Bersama memerlukan akun Google.");
         description.setTextColor(Color.rgb(184, 188, 198));
         description.setTextSize(15);
         description.setGravity(Gravity.CENTER);
@@ -148,69 +147,67 @@ public final class FirebaseLoginActivity extends Activity {
         String loginReason = getIntent().getStringExtra("login_reason");
         if (loginReason != null && !loginReason.isEmpty()) status.setText(loginReason);
 
-        signIn.setOnClickListener(v -> chooseGoogleAccount());
+        signIn.setOnClickListener(v -> startGoogleSignIn());
         skip.setOnClickListener(v -> enterGuestMode());
         setContentView(root);
     }
 
     private void enterGuestMode() {
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                .putBoolean(GUEST_MODE, true)
-                .apply();
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(GUEST_MODE, true).apply();
         openHome();
     }
 
-    private void chooseGoogleAccount() {
-        setBusy(true, "Pilih akun Google untuk NEIRO MUSIC…");
-        Intent choose = AccountManager.newChooseAccountIntent(
-                null, null, new String[]{"com.google"}, true,
-                "Pilih akun Google untuk NEIRO MUSIC", null, null, null);
-        startActivityForResult(choose, REQUEST_ACCOUNT);
+    private void startGoogleSignIn() {
+        setBusy(true, "Menghubungkan ke Google…");
+        try {
+            GoogleSignInOptions options = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                    .requestIdToken(FirebaseConfig.WEB_CLIENT_ID)
+                    .requestEmail()
+                    .build();
+            GoogleSignInClient client = GoogleSignIn.getClient(this, options);
+            client.signOut().addOnCompleteListener(this, task -> {
+                if (isFinishing()) return;
+                try {
+                    startActivityForResult(client.getSignInIntent(), REQUEST_GOOGLE_SIGN_IN);
+                } catch (Exception error) {
+                    setBusy(false, friendly(error));
+                }
+            });
+        } catch (Exception error) {
+            setBusy(false, friendly(error));
+        }
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode != REQUEST_ACCOUNT) return;
+        if (requestCode != REQUEST_GOOGLE_SIGN_IN) return;
         if (resultCode != RESULT_OK || data == null) {
             setBusy(false, "Login dibatalkan. Ketuk tombol untuk mencoba lagi.");
             return;
         }
-        String name = data.getStringExtra(AccountManager.KEY_ACCOUNT_NAME);
-        String type = data.getStringExtra(AccountManager.KEY_ACCOUNT_TYPE);
-        if (name == null || type == null) {
-            setBusy(false, "Akun Google tidak terbaca. Coba lagi.");
-            return;
+        try {
+            GoogleSignInAccount account = GoogleSignIn.getSignedInAccountFromIntent(data).getResult(ApiException.class);
+            if (account == null || account.getIdToken() == null || account.getIdToken().isEmpty()) {
+                throw new IllegalStateException("Google tidak mengembalikan ID token. Periksa OAuth client dan SHA-1.");
+            }
+            exchangeWithFirebase(account.getIdToken(), account.getEmail(), account.getDisplayName());
+        } catch (ApiException error) {
+            setBusy(false, friendly(error));
+        } catch (Exception error) {
+            setBusy(false, friendly(error));
         }
-        requestGoogleToken(new Account(name, type));
-    }
-
-    private void requestGoogleToken(Account account) {
-        AccountManager.get(this).getAuthToken(account, SCOPES, null, this,
-                new AccountManagerCallback<Bundle>() {
-                    @Override public void run(AccountManagerFuture<Bundle> future) {
-                        try {
-                            Bundle result = future.getResult();
-                            String accessToken = result.getString(AccountManager.KEY_AUTHTOKEN);
-                            if (accessToken == null || accessToken.isEmpty()) throw new IllegalStateException("Google tidak memberikan token akses.");
-                            exchangeWithFirebase(accessToken);
-                        } catch (Exception error) {
-                            main.post(() -> setBusy(false, friendly(error)));
-                        }
-                    }
-                }, main);
     }
 
     private void refreshFirebaseSession(String currentRefreshToken) {
         worker.execute(() -> {
             HttpURLConnection connection = null;
             try {
-                String body = "grant_type=refresh_token&refresh_token="
-                        + URLEncoder.encode(currentRefreshToken, "UTF-8");
+                String body = "grant_type=refresh_token&refresh_token=" + URLEncoder.encode(currentRefreshToken, "UTF-8");
                 URL endpoint = new URL("https://securetoken.googleapis.com/v1/token?key=" + FirebaseConfig.API_KEY);
                 connection = (HttpURLConnection) endpoint.openConnection();
                 connection.setRequestMethod("POST");
-                connection.setConnectTimeout(15000);
-                connection.setReadTimeout(15000);
+                connection.setConnectTimeout(12000);
+                connection.setReadTimeout(12000);
                 connection.setDoOutput(true);
                 connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
                 connection.setRequestProperty("Accept", "application/json");
@@ -223,34 +220,20 @@ public final class FirebaseLoginActivity extends Activity {
                 if (code < 200 || code >= 300) {
                     JSONObject error = json.optJSONObject("error");
                     String message = error == null ? "Firebase tidak dapat memeriksa sesi." : error.optString("message", "Firebase tidak dapat memeriksa sesi.");
-                    boolean invalidSession = message.contains("INVALID_REFRESH_TOKEN")
-                            || message.contains("TOKEN_EXPIRED")
-                            || message.contains("USER_DISABLED")
-                            || message.contains("USER_NOT_FOUND");
+                    boolean invalidSession = message.contains("INVALID_REFRESH_TOKEN") || message.contains("TOKEN_EXPIRED") || message.contains("USER_DISABLED") || message.contains("USER_NOT_FOUND");
                     if (invalidSession) {
-                        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                                .remove(REFRESH_TOKEN)
-                                .remove("id_token")
-                                .remove("email")
-                                .remove("display_name")
-                                .putBoolean(GUEST_MODE, false)
-                                .apply();
+                        getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(REFRESH_TOKEN).remove("id_token").remove("email").remove("display_name").putBoolean(GUEST_MODE, false).apply();
                         NeiroSession.clear(this);
                         main.post(() -> setBusy(false, "Sesi Google lama sudah tidak berlaku. Silakan login kembali."));
                         return;
                     }
                     throw new IllegalStateException(message);
                 }
-
                 String idToken = json.optString("id_token", "");
                 String refreshedToken = json.optString("refresh_token", "");
-                if (idToken.isEmpty() || refreshedToken.isEmpty()) {
-                    throw new IllegalStateException("Firebase tidak mengembalikan token sesi yang lengkap.");
-                }
-                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                        .putString(REFRESH_TOKEN, refreshedToken)
-                        .putString("id_token", idToken)
-                        .apply();
+                if (idToken.isEmpty() || refreshedToken.isEmpty()) throw new IllegalStateException("Firebase tidak mengembalikan token sesi yang lengkap.");
+                NeiroSession.saveSecret(this, REFRESH_TOKEN, refreshedToken);
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove("id_token").apply();
                 exchangeFirebaseSession(idToken, false);
             } catch (Exception error) {
                 main.post(() -> setBusy(false, friendly(error)));
@@ -260,29 +243,28 @@ public final class FirebaseLoginActivity extends Activity {
         });
     }
 
-    private void exchangeWithFirebase(String googleAccessToken) {
+    private void exchangeWithFirebase(String googleIdToken, String email, String displayName) {
+        setBusy(true, "Memverifikasi akun dengan Firebase…");
         worker.execute(() -> {
             HttpURLConnection connection = null;
             try {
-                String postBody = "access_token=" + URLEncoder.encode(googleAccessToken, "UTF-8") + "&providerId=google.com";
+                String postBody = "id_token=" + URLEncoder.encode(googleIdToken, "UTF-8") + "&providerId=google.com";
                 JSONObject request = new JSONObject();
                 request.put("postBody", postBody);
                 request.put("requestUri", "http://localhost");
                 request.put("returnSecureToken", true);
-                request.put("returnIdpCredential", true);
                 URL endpoint = new URL("https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=" + FirebaseConfig.API_KEY);
                 connection = (HttpURLConnection) endpoint.openConnection();
                 connection.setRequestMethod("POST");
-                connection.setConnectTimeout(20000);
-                connection.setReadTimeout(20000);
+                connection.setConnectTimeout(12000);
+                connection.setReadTimeout(12000);
                 connection.setDoOutput(true);
                 connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
                 byte[] body = request.toString().getBytes(StandardCharsets.UTF_8);
                 try (OutputStream out = connection.getOutputStream()) { out.write(body); }
                 int code = connection.getResponseCode();
                 InputStream stream = code >= 200 && code < 300 ? connection.getInputStream() : connection.getErrorStream();
-                String response = readAll(stream);
-                JSONObject json = new JSONObject(response);
+                JSONObject json = new JSONObject(readAll(stream));
                 if (code < 200 || code >= 300) {
                     JSONObject error = json.optJSONObject("error");
                     String message = error == null ? "Firebase menolak login Google." : error.optString("message", "Firebase menolak login Google.");
@@ -291,13 +273,11 @@ public final class FirebaseLoginActivity extends Activity {
                 String idToken = json.optString("idToken", "");
                 String refreshToken = json.optString("refreshToken", "");
                 if (idToken.isEmpty() || refreshToken.isEmpty()) throw new IllegalStateException("Firebase tidak mengembalikan sesi NEIRO yang lengkap.");
-                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                        .putString(REFRESH_TOKEN, refreshToken)
-                        .putString("id_token", idToken)
-                        .putString("email", json.optString("email", ""))
-                        .putString("display_name", json.optString("displayName", json.optString("email", "Akun Google")))
-                        .putBoolean(GUEST_MODE, false)
-                        .apply();
+                NeiroSession.saveSecret(this, REFRESH_TOKEN, refreshToken);
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove("id_token")
+                        .putString("email", json.optString("email", email == null ? "" : email))
+                        .putString("display_name", json.optString("displayName", displayName == null ? "Akun Google" : displayName))
+                        .putBoolean(GUEST_MODE, false).apply();
                 exchangeFirebaseSession(idToken, true);
             } catch (Exception error) {
                 main.post(() -> setBusy(false, friendly(error)));
@@ -307,15 +287,14 @@ public final class FirebaseLoginActivity extends Activity {
         });
     }
 
-    /** Exchange the Firebase ID token for the opaque NEIRO session used by account/room/temu APIs. */
     private void exchangeFirebaseSession(String firebaseIdToken, boolean showChoice) throws Exception {
         HttpURLConnection connection = null;
         try {
             URL endpoint = new URL(ApiConfig.BASE_URL + "/v1/auth/firebase/session");
             connection = (HttpURLConnection) endpoint.openConnection();
             connection.setRequestMethod("POST");
-            connection.setConnectTimeout(15000);
-            connection.setReadTimeout(15000);
+            connection.setConnectTimeout(10000);
+            connection.setReadTimeout(10000);
             connection.setRequestProperty("Authorization", "Bearer " + firebaseIdToken);
             connection.setRequestProperty("Accept", "application/json");
             int code = connection.getResponseCode();
@@ -350,19 +329,23 @@ public final class FirebaseLoginActivity extends Activity {
 
     private String friendly(Exception error) {
         String message = error.getMessage();
+        if (error instanceof ApiException) {
+            int code = ((ApiException) error).getStatusCode();
+            if (code == 12501) return "Login Google dibatalkan. Ketuk tombol untuk mencoba lagi.";
+            if (code == 10) return "Konfigurasi OAuth Google belum cocok. Periksa package com.neiro.music, OAuth client, dan SHA-1 sertifikat.";
+            if (code == 7 || code == 8) return "Google Play Services tidak dapat dihubungi. Periksa koneksi lalu coba lagi.";
+        }
         if (message == null || message.isEmpty()) return "Login gagal. Periksa koneksi dan coba lagi.";
-        if (message.equalsIgnoreCase("ERROR") || message.contains("AuthenticatorException")) return "Login Google belum dikonfigurasi untuk aplikasi ini. Firebase/Google Cloud perlu mendaftarkan package com.neiro.music dan SHA-1 sertifikat aplikasi, serta mengaktifkan Google Sign-In.";
-        if (message.contains("UnregisteredOnApiConsole")) return "Google belum mendaftarkan package/sertifikat aplikasi ini. Firebase/Google Cloud harus menambahkan SHA-1 aplikasi dan mengaktifkan Google Sign-In.";
         if (message.contains("SERVICE_DISABLED") || message.contains("OPERATION_NOT_ALLOWED")) return "Google Sign-In belum diaktifkan di Firebase Authentication.";
-        if (message.contains("INVALID_REFRESH_TOKEN") || message.contains("TOKEN_EXPIRED") || message.contains("USER_DISABLED")) return "Sesi Google lama sudah tidak berlaku. Login kembali dengan akun Google.";
         if (message.contains("API_KEY_INVALID") || message.contains("CONFIGURATION_NOT_FOUND")) return "Konfigurasi Firebase belum cocok untuk aplikasi ini.";
         if (message.contains("NEIRO_SESSION")) return "Login Google berhasil, tetapi server akun NEIRO belum aktif atau tidak dapat dihubungi.";
-        if (message.contains("INVALID_IDP_RESPONSE") || message.contains("INVALID_LOGIN_CREDENTIALS")) return "Google menolak token login. Pilih akun lagi; jika tetap gagal, periksa provider Google dan SHA-1 aplikasi di Firebase.";
+        if (message.contains("INVALID_IDP_RESPONSE") || message.contains("INVALID_LOGIN_CREDENTIALS")) return "Google menolak token login. Periksa provider Google Firebase dan OAuth client.";
+        if (message.toLowerCase().contains("timeout") || message.toLowerCase().contains("timed out")) return "Permintaan login melewati batas waktu. Periksa koneksi lalu coba lagi.";
         return "Login gagal: " + message;
     }
 
     private void setBusy(boolean busy, String message) {
-        if (finishing) return;
+        if (finishing || signIn == null || status == null) return;
         signIn.setEnabled(!busy);
         progress.setVisibility(busy ? View.VISIBLE : View.GONE);
         status.setText(message);
@@ -378,7 +361,6 @@ public final class FirebaseLoginActivity extends Activity {
         finish();
     }
 
-    /** Google login authenticates NEIRO first; YouTube Music remains an optional next step. */
     private void showMusicChoice() {
         if (finishing || isFinishing()) return;
         LinearLayout root = new LinearLayout(this);
@@ -386,13 +368,11 @@ public final class FirebaseLoginActivity extends Activity {
         root.setGravity(Gravity.CENTER);
         root.setPadding(dp(28), dp(28), dp(28), dp(28));
         root.setBackgroundColor(Color.rgb(8, 9, 12));
-
         ImageView logo = new ImageView(this);
         logo.setImageResource(0x7f0700b0);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         logo.setContentDescription("Logo NEIRO MUSIC");
         root.addView(logo, new LinearLayout.LayoutParams(dp(112), dp(112)));
-
         TextView title = new TextView(this);
         title.setText("Akun NEIRO berhasil terhubung");
         title.setTextColor(Color.WHITE);
@@ -402,7 +382,6 @@ public final class FirebaseLoginActivity extends Activity {
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-1, -2);
         titleParams.topMargin = dp(20);
         root.addView(title, titleParams);
-
         TextView description = new TextView(this);
         description.setText("Hubungkan YouTube Music sekarang, atau lewati dan langsung masuk ke beranda NEIRO.");
         description.setTextColor(Color.rgb(184, 188, 198));
@@ -411,7 +390,6 @@ public final class FirebaseLoginActivity extends Activity {
         LinearLayout.LayoutParams descParams = new LinearLayout.LayoutParams(-1, -2);
         descParams.topMargin = dp(12);
         root.addView(description, descParams);
-
         Button youtube = new Button(this);
         youtube.setText("Lanjut dengan YouTube Music");
         youtube.setAllCaps(false);
@@ -420,7 +398,6 @@ public final class FirebaseLoginActivity extends Activity {
         LinearLayout.LayoutParams ytmParams = new LinearLayout.LayoutParams(-1, dp(54));
         ytmParams.topMargin = dp(28);
         root.addView(youtube, ytmParams);
-
         TextView skip = new TextView(this);
         skip.setText("Lewati");
         skip.setTextColor(Color.rgb(220, 222, 228));
