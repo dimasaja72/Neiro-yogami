@@ -33,7 +33,12 @@ const rawPool = mysql.createPool({
   ...poolOptions,
   waitForConnections: true,
   connectionLimit: Number(process.env.DB_POOL_SIZE || 10),
+  maxIdle: Number(process.env.DB_MAX_IDLE || 2),
+  idleTimeout: Number(process.env.DB_IDLE_TIMEOUT_MS || 60000),
   queueLimit: 0,
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 0,
+  connectTimeout: Number(process.env.DB_CONNECT_TIMEOUT_MS || 10000),
   timezone: 'Z',
   dateStrings: false,
   supportBigNumbers: true,
@@ -67,11 +72,25 @@ async function execute(connection, sql, params = []) {
 export const pool = {
   query(sql, params = []) { return execute(rawPool, sql, params); },
   async connect() {
-    const connection = await rawPool.getConnection();
-    return {
-      query(sql, params = []) { return execute(connection, sql, params); },
-      release() { connection.release(); }
-    };
+    let lastError;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      let connection;
+      try {
+        connection = await rawPool.getConnection();
+        // Validate pooled sockets before starting a transaction. MariaDB may
+        // close an idle socket while mysql2 still has it in the pool.
+        await connection.ping();
+        return {
+          query(sql, params = []) { return execute(connection, sql, params); },
+          release() { connection.release(); }
+        };
+      } catch (error) {
+        lastError = error;
+        try { connection?.release(); } catch { /* socket is already closed */ }
+        if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 150 * (attempt + 1)));
+      }
+    }
+    throw lastError;
   },
   end() { return rawPool.end(); }
 };
