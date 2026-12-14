@@ -57,7 +57,7 @@ public final class FirebaseLoginActivity extends Activity {
 
         String refreshToken = NeiroSession.loadSecret(this, REFRESH_TOKEN);
         if (refreshToken != null && !refreshToken.isEmpty()) {
-            setBusy(true, "Memeriksa sesi akun Google…");
+            setBusy(true, "Memeriksa sesi akun NEIRO…");
             refreshFirebaseSession(refreshToken);
         }
     }
@@ -158,7 +158,7 @@ public final class FirebaseLoginActivity extends Activity {
     }
 
     private void startGoogleSignIn() {
-        setBusy(true, "Menghubungkan ke Google…");
+        setBusy(true, "Menghubungkan ke NEIRO…");
         try {
             GoogleSignInOptions options = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
                     .requestIdToken(FirebaseConfig.WEB_CLIENT_ID)
@@ -244,7 +244,7 @@ public final class FirebaseLoginActivity extends Activity {
     }
 
     private void exchangeWithFirebase(String googleIdToken, String email, String displayName) {
-        setBusy(true, "Memverifikasi akun dengan Firebase…");
+        setBusy(true, "Memverifikasi akun dengan NEIRO…");
         worker.execute(() -> {
             HttpURLConnection connection = null;
             try {

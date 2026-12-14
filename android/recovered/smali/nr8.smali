@@ -697,10 +697,10 @@
     if-eqz v1, :cond_6
 
     .line 108
-    sget-object v11, Lzr8;->a:Lzr8;
+    sget-object v6, Lzr8;->a:Lzr8;
 
     .line 110
-    iget-object v12, v0, Las;->a:Landroid/content/Context;
+    iget-object v7, v0, Las;->a:Landroid/content.Context;
 
     .line 112
     iput-object v0, v3, Lmr8;->i0:Las;
@@ -748,7 +748,9 @@
     iput v9, v3, Lmr8;->t0:I
 
     .line 142
-    invoke-virtual {v11, v12, v3}, Lzr8;->b(Landroid/content/Context;Lsp1;)Ljava/lang/Object;
+    move-object v8, v3
+
+    invoke-virtual/range {v6 .. v8}, Lzr8;->b(Landroid/content/Context;Lsp1;)Ljava/lang/Object;
 
     .line 145
     move-result-object v9
@@ -777,6 +779,12 @@
 
     .line 155
     move-object v15, v0
+
+    const/16 v6, 0xe
+
+    const/4 v7, 0x0
+
+    move-object/from16 v8, p6
 
     .line 156
     :goto_1
