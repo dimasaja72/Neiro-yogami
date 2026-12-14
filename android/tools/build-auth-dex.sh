@@ -30,7 +30,7 @@ PY
 
 python3 - "$OUT_DIR/ApiConfig.java" <<'PY'
 import os, pathlib, sys
-base_url = os.environ.get("NEIRO_API_BASE_URL", "https://yogami.my.id").strip().rstrip("/")
+base_url = os.environ.get("NEIRO_API_BASE_URL", "https://api.yogami.my.id").strip().rstrip("/")
 if not base_url.startswith("https://"):
     raise SystemExit("NEIRO_API_BASE_URL must use HTTPS")
 source = '''package com.neiro.music.auth;\n\nfinal class ApiConfig {\n  static final String BASE_URL = "%s";\n  private ApiConfig() {}\n}\n''' % base_url.replace('\\', '\\\\').replace('"', '\\"')
