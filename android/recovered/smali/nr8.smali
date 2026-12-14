@@ -787,7 +787,7 @@
     .line 158
     if-nez v2, :cond_has_session
 
-    invoke-static {v18}, Lcom/neiro/music/auth/NeiroSession;->loadToken(Landroid/content/Context;)Ljava/lang/String;
+    invoke-static/range {v18 .. v18}, Lcom/neiro/music/auth/NeiroSession;->loadToken(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v8
 
