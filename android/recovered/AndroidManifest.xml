@@ -31,6 +31,10 @@
     <permission android:name="com.neiromusik.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature"/>
     <uses-permission android:name="com.neiromusik.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
     <application android:allowBackup="false" android:appComponentFactory="androidx.core.app.CoreComponentFactory" android:dataExtractionRules="@xml/transfer_rules" android:enableOnBackInvokedCallback="true" android:extractNativeLibs="true" android:icon="@mipmap/auv_icon" android:label="@string/brand_name" android:localeConfig="@xml/locales_config" android:name="com.auvalys.music.AuvalysApp" android:networkSecurityConfig="@xml/net_rules" android:roundIcon="@mipmap/auv_icon" android:supportsRtl="true" android:theme="@style/Theme.Auvalys">
+        <meta-data android:name="com.google.android.gms.version" android:value="@integer/google_play_services_version"/>
+        <activity android:exported="false" android:name="com.google.android.gms.common.api.GoogleApiActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity android:excludeFromRecents="true" android:exported="false" android:name="com.google.android.gms.auth.api.signin.internal.SignInHubActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <service android:exported="true" android:name="com.google.android.gms.auth.api.signin.RevocationBoundService" android:permission="com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION" android:visibleToInstantApps="true"/>
         <activity android:exported="true" android:launchMode="singleTask" android:name="com.auvalys.music.MainActivity" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>

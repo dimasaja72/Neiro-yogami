@@ -83,6 +83,8 @@ jobs:
           unzip -p "$RUNNER_TEMP/neiro-output/Neiro-Music-unsigned.apk" classes2.dex > "$RUNNER_TEMP/neiro-output/auth-classes2.dex"
           test -s "$RUNNER_TEMP/neiro-output/auth-classes2.dex"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$RUNNER_TEMP/neiro-output/Neiro-Music-unsigned.apk" | grep -F "package: name='com.neiro.music'"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump xmltree "$RUNNER_TEMP/neiro-output/Neiro-Music-unsigned.apk" AndroidManifest.xml | grep -F 'com.google.android.gms.version'
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump resources "$RUNNER_TEMP/neiro-output/Neiro-Music-unsigned.apk" | grep -F 'integer/google_play_services_version'
           "$ANDROID_HOME/build-tools/36.0.0/dexdump" "$RUNNER_TEMP/neiro-output/auth-classes2.dex" | grep -F 'FirebaseLoginActivity'
 
       - name: Align and sign APK for installation
