@@ -328,6 +328,7 @@ public final class FirebaseLoginActivity extends Activity {
             JSONObject account = json.optJSONObject("account");
             if (token.isEmpty() || account == null) throw new IllegalStateException("Server akun NEIRO tidak mengembalikan sesi lengkap.");
             NeiroSession.save(this, token, expiresAt, account.toString());
+            NeiroSession.syncLegacy(getApplicationContext());
             main.post(showChoice ? this::showMusicChoice : this::openHome);
         } finally {
             if (connection != null) connection.disconnect();

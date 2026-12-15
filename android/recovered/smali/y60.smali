@@ -170,55 +170,10 @@
 .end method
 
 .method public static d()Z
-    .locals 2
+    .locals 1
 
-    .line 1
-    sget-object v0, Lv88;->a:Lv88;
+    const/4 v0, 0x1
 
-    .line 3
-    const-string v1, "google.client"
-
-    .line 5
-    invoke-virtual {v0, v1}, Lv88;->b(Ljava/lang/String;)Ljava/lang/String;
-
-    .line 8
-    move-result-object v0
-
-    .line 9
-    const/4 v1, 0x1
-
-    .line 10
-    if-eqz v0, :cond_1
-
-    .line 12
-    invoke-static {v0}, Lva9;->W(Ljava/lang/CharSequence;)Z
-
-    .line 15
-    move-result v0
-
-    .line 16
-    if-eqz v0, :cond_0
-
-    .line 18
-    goto :goto_0
-
-    .line 19
-    :cond_0
-    const/4 v0, 0x0
-
-    .line 20
-    goto :goto_1
-
-    .line 21
-    :cond_1
-    :goto_0
-    move v0, v1
-
-    .line 22
-    :goto_1
-    xor-int/2addr v0, v1
-
-    .line 23
     return v0
 .end method
 

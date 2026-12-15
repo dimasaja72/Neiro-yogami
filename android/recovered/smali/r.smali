@@ -1930,6 +1930,14 @@
     .line 680
     :cond_1b
     :goto_12
+    if-nez v7, :cond_neiro_legacy_done
+    move-object/from16 v0, p0
+    iget-object v0, v0, Lr;->k0:Landroid/content/Context;
+    invoke-static {v0}, Lcom/neiro/music/auth/NeiroSession;->legacySession(Landroid/content/Context;)Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Lbs8;
+    move-object v7, v0
+    :cond_neiro_legacy_done
     return-object v7
 
     .line 681

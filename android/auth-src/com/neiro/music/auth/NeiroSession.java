@@ -4,6 +4,8 @@ import android.content.Context;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 
+import org.json.JSONObject;
+
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
 import java.util.Base64;
@@ -84,6 +86,60 @@ public final class NeiroSession {
 
     static String loadAccountJson(Context context) {
         return context.getSharedPreferences(STORE, Context.MODE_PRIVATE).getString(ACCOUNT_JSON, "{}");
+    }
+
+    private static String jsonString(JSONObject json, String key) {
+        if (json == null || json.isNull(key)) return "";
+        String value = json.optString(key, "");
+        return value == null ? "" : value;
+    }
+
+    public static Object legacySession(Context context) {
+        try {
+            if (context == null) return null;
+            String token = loadToken(context);
+            if (token == null || token.isEmpty()) return null;
+            JSONObject account = new JSONObject(loadAccountJson(context));
+            String id = jsonString(account, "id");
+            if (id.isEmpty()) id = "neiro";
+            String email = jsonString(account, "email");
+            String name = jsonString(account, "displayName");
+            if (name.isEmpty()) name = email.isEmpty() ? "NEIRO" : email;
+            String avatar = jsonString(account, "avatarUrl");
+            long expires = System.currentTimeMillis() + 30L * 24L * 60L * 60L * 1000L;
+            try {
+                String raw = context.getSharedPreferences(STORE, Context.MODE_PRIVATE).getString(EXPIRES_AT, "");
+                if (raw != null && !raw.isEmpty()) expires = java.time.Instant.parse(raw).toEpochMilli();
+            } catch (Exception ignored) {
+            }
+            Class<?> type = Class.forName("bs8");
+            java.lang.reflect.Constructor<?> constructor = type.getConstructor(String.class, String.class, String.class,
+                    long.class, String.class, String.class, String.class);
+            return constructor.newInstance(id, name, token, expires, email.isEmpty() ? null : email, "user", avatar);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    public static void syncLegacy(Context context) {
+        try {
+            Object session = legacySession(context);
+            if (session == null) return;
+            Class<?> store = Class.forName("zr8");
+            Object flow = store.getField("c").get(null);
+            java.lang.reflect.Method set = flow.getClass().getMethod("m", Object.class);
+            set.setAccessible(true);
+            set.invoke(flow, session);
+            store.getField("f").setBoolean(null, true);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static void clearLegacy(Context context) {
+        try {
+            if (context != null) clear(context);
+        } catch (Throwable ignored) {
+        }
     }
 
     static void clear(Context context) {

@@ -1120,6 +1120,7 @@
 
 .method public final d(Landroid/content/Context;Lsp1;)Ljava/lang/Object;
     .locals 9
+    invoke-static/range {p1 .. p1}, Lcom/neiro/music/auth/NeiroSession;->clearLegacy(Landroid/content/Context;)V
 
     .line 1
     instance-of v0, p2, Lyr8;
