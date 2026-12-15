@@ -33,6 +33,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -42,6 +43,7 @@ public final class FirebaseLoginActivity extends Activity {
     private static final String PREFS = "neiro_firebase_auth";
     private static final String REFRESH_TOKEN = "refresh_token";
     private static final String GUEST_MODE = "guest_mode";
+    private static final String GUEST_ID = "guest_id";
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
     private Button signIn;
@@ -54,6 +56,11 @@ public final class FirebaseLoginActivity extends Activity {
         getWindow().setStatusBarColor(Color.rgb(8, 9, 12));
         getWindow().setNavigationBarColor(Color.rgb(8, 9, 12));
         buildScreen();
+
+        if (getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(GUEST_MODE, false)) {
+            main.post(this::openHome);
+            return;
+        }
 
         String refreshToken = NeiroSession.loadSecret(this, REFRESH_TOKEN);
         if (refreshToken != null && !refreshToken.isEmpty()) {
@@ -153,7 +160,17 @@ public final class FirebaseLoginActivity extends Activity {
     }
 
     private void enterGuestMode() {
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(GUEST_MODE, true).apply();
+        String guestId = getSharedPreferences(PREFS, MODE_PRIVATE).getString(GUEST_ID, "");
+        if (guestId == null || guestId.isEmpty()) guestId = "guest-" + UUID.randomUUID();
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .remove(REFRESH_TOKEN)
+                .remove("id_token")
+                .remove("email")
+                .remove("display_name")
+                .putString(GUEST_ID, guestId)
+                .putBoolean(GUEST_MODE, true)
+                .apply();
+        NeiroSession.clear(this);
         openHome();
     }
 
