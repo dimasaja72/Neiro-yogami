@@ -52,8 +52,25 @@ public final class NeiroSession {
             saveSecret(context, name, packed);
             return packed;
         } catch (Exception ignored) {
-            prefs.edit().remove(name).apply();
             return "";
+        }
+    }
+
+    public static boolean isSignedIn(Context context) {
+        try {
+            if (context == null) return false;
+            if (context.getSharedPreferences("neiro_firebase_auth", Context.MODE_PRIVATE)
+                    .getBoolean("guest_mode", false)) return false;
+            String refreshToken = loadSecret(context, "refresh_token");
+            if (refreshToken != null && !refreshToken.isEmpty()) return true;
+            String token = loadToken(context);
+            if (token == null || token.isEmpty()) return false;
+            String expiresAt = context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
+                    .getString(EXPIRES_AT, "");
+            if (expiresAt == null || expiresAt.isEmpty()) return false;
+            return java.time.Instant.parse(expiresAt).toEpochMilli() > System.currentTimeMillis();
+        } catch (Throwable ignored) {
+            return false;
         }
     }
 
@@ -137,7 +154,15 @@ public final class NeiroSession {
 
     public static void clearLegacy(Context context) {
         try {
-            if (context != null) clear(context);
+            if (context == null) return;
+            clear(context);
+            context.getSharedPreferences("neiro_firebase_auth", Context.MODE_PRIVATE).edit().clear().apply();
+            Class<?> store = Class.forName("zr8");
+            Object flow = store.getField("c").get(null);
+            java.lang.reflect.Method set = flow.getClass().getMethod("m", Object.class);
+            set.setAccessible(true);
+            set.invoke(flow, new Object[]{null});
+            store.getField("f").setBoolean(null, false);
         } catch (Throwable ignored) {
         }
     }

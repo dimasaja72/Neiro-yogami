@@ -61,8 +61,7 @@ public final class FirebaseLoginActivity extends Activity {
             return;
         }
 
-        String neiroToken = NeiroSession.loadToken(this);
-        if (neiroToken != null && !neiroToken.isEmpty()) {
+        if (NeiroSession.isSignedIn(this)) {
             NeiroSession.syncLegacy(getApplicationContext());
             main.post(this::openHome);
             return;
@@ -178,7 +177,7 @@ public final class FirebaseLoginActivity extends Activity {
                 .putString(GUEST_ID, guestId)
                 .putBoolean(GUEST_MODE, true)
                 .apply();
-        NeiroSession.clear(this);
+        NeiroSession.clearLegacy(this);
         openHome();
     }
 
@@ -248,7 +247,7 @@ public final class FirebaseLoginActivity extends Activity {
                     boolean invalidSession = message.contains("INVALID_REFRESH_TOKEN") || message.contains("TOKEN_EXPIRED") || message.contains("USER_DISABLED") || message.contains("USER_NOT_FOUND");
                     if (invalidSession) {
                         getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(REFRESH_TOKEN).remove("id_token").remove("email").remove("display_name").putBoolean(GUEST_MODE, false).apply();
-                        NeiroSession.clear(this);
+                        NeiroSession.clearLegacy(this);
                         main.post(() -> setBusy(false, "Sesi Google lama sudah tidak berlaku. Silakan login kembali."));
                         return;
                     }
@@ -261,7 +260,11 @@ public final class FirebaseLoginActivity extends Activity {
                 getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove("id_token").apply();
                 exchangeFirebaseSession(idToken, false);
             } catch (Exception error) {
-                main.post(() -> setBusy(false, friendly(error)));
+                if (NeiroSession.isSignedIn(this)) {
+                    main.post(this::openHome);
+                } else {
+                    main.post(() -> setBusy(false, friendly(error)));
+                }
             } finally {
                 if (connection != null) connection.disconnect();
             }

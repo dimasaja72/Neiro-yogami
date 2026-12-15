@@ -666,6 +666,12 @@
 
     iget-object v7, v6, Las;->a:Landroid/content/Context;
 
+    invoke-static {v7}, Lcom/neiro/music/auth/NeiroSession;->isSignedIn(Landroid/content/Context;)Z
+
+    move-result v8
+
+    if-eqz v8, :err_no_session
+
     invoke-static {v7}, Lcom/neiro/music/auth/NeiroSession;->loadToken(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v8
