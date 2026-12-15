@@ -55,12 +55,20 @@ public final class FirebaseLoginActivity extends Activity {
         super.onCreate(state);
         getWindow().setStatusBarColor(Color.rgb(8, 9, 12));
         getWindow().setNavigationBarColor(Color.rgb(8, 9, 12));
-        buildScreen();
 
         if (getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(GUEST_MODE, false)) {
             main.post(this::openHome);
             return;
         }
+
+        String neiroToken = NeiroSession.loadToken(this);
+        if (neiroToken != null && !neiroToken.isEmpty()) {
+            NeiroSession.syncLegacy(getApplicationContext());
+            main.post(this::openHome);
+            return;
+        }
+
+        buildScreen();
 
         String refreshToken = NeiroSession.loadSecret(this, REFRESH_TOKEN);
         if (refreshToken != null && !refreshToken.isEmpty()) {
