@@ -75,7 +75,7 @@ APK sumber tidak memuat project Android Studio asli. Helper Java Google Sign-In 
 
 ## Perbaikan login tunggal Google — 2026-12-16
 
-Perubahan terbaru berada pada branch `fix/single-google-login`. Commit `2c9af35` berisi alur login dan sesi. Commit `f56d39e` memperbaiki register Smali tinggi yang ditemukan saat build pertama. Workflow kedua lulus dan mengunggah APK artifact. Commit dokumentasi status ini tidak mengubah APK.
+Perubahan terbaru berada pada branch `fix/single-google-login`. Commit `2c9af35` berisi alur login dan sesi. Commit `f56d39e` memperbaiki register Smali tinggi yang ditemukan saat build pertama. Setelah laporan perangkat menunjukkan `VerifyError` saat `n5.c` diverifikasi, commit `93175df` memisahkan reference continuation dari register sentinel. Workflow [49686819012](https://github.com/dimasaja72/Neiro-yogami/actions/runs/49686819012) berhasil merakit dan menandatangani APK dari commit tersebut.
 
 Login awal setelah splash dihilangkan. Tombol Google pada layar “Dengar sepuasnya.” membuka Google Sign-In native dan menukar ID token dengan sesi Firebase/NEIRO. Jalur browser `PendingLogin`/`auvalys://auth/done` masih tersisa sebagai kode lama, tetapi handler tombol tersebut tidak lagi memanggilnya. Backend `/v1/auth/handoff` tidak diubah karena alur login aktif memakai `/v1/auth/firebase/session`.
 
@@ -84,3 +84,11 @@ UI Akun memakai model `AccountState` lama. Pilihannya adalah mengisi format JSON
 Pemeriksaan video menunjukkan konten aplikasi menjadi hitam mulai sekitar detik 89 dan tetap hitam sampai akhir. Status/navigation bar dan kontrol perekam tetap terlihat, jadi ini bukan artefak hitam pada seluruh rekaman. Tidak tampak dialog atau tanda crash yang jelas di frame. Penyebab pastinya belum terkonfirmasi: timeout layar Android setelah idle adalah dugaan, tetapi activity kosong atau crash tidak dapat dipastikan tanpa perangkat dan logcat. Tidak ada logcat untuk memverifikasi spinner “Menunggu Google…”.
 
 Route `/v1/backup` dan `DELETE /v1/users/me` tidak ditemukan sebagai handler di backend dan tidak diubah dalam pekerjaan login ini. Keduanya tetap pekerjaan terpisah. Build CI belum menguji instalasi atau runtime perangkat.
+
+## Crash VerifyError `n5.c` — 2026-12-16
+
+Video pengguna menunjukkan aplikasi berhenti saat startup dan dialog “Neiro berhenti” muncul sekitar detik pertama. Laporan Android mengidentifikasi `java.lang.VerifyError` ketika ART memverifikasi method coroutine `n5.c`, sebelum antarmuka aplikasi terbuka.
+
+Penyebab pada Smali adalah register `v12` dipakai sebagai literal `0`, lalu digunakan kembali sebagai reference continuation `Ld5` dan receiver akses field pada jalur exception retry. Verifier menolak akses field karena pada jalur tersebut register masih bertipe `Integer`. Commit `93175df` menaikkan locals satu register dan menempatkan continuation pada `v14`, menyusun argumen replay berurutan ke `v6..v14`, serta memakai register continuation yang stabil pada exception handler. Parameter p-register yang bergeser juga dipindahkan memakai instruksi `from16`.
+
+Build CI sukses untuk APK sesudah perbaikan. Perangkat OPPO CPH2375 dengan Android 13 belum dipakai untuk memasang build terbaru, jadi hilangnya crash saat startup perlu dikonfirmasi pada perangkat tersebut. Build dan pemeriksaan Smali saja tidak menjalankan verifier Android pada perangkat.
