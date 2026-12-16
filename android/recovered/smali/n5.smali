@@ -781,10 +781,14 @@
 
     .line 69
     :try_start_1
-    iput-object p2, v10, Ld5;->o0:Ljava/lang/String;
-    iput-object p3, v10, Ld5;->p0:Ljava/lang/String;
-    iput-object p4, v10, Ld5;->q0:Lmz;
-    iput-object p6, v10, Ld5;->r0:Ljava/util/Map;
+    move-object/from16 v2, p2
+    iput-object v2, v10, Ld5;->o0:Ljava/lang/String;
+    move-object/from16 v2, p3
+    iput-object v2, v10, Ld5;->p0:Ljava/lang/String;
+    move-object/from16 v2, p4
+    iput-object v2, v10, Ld5;->q0:Lmz;
+    move-object/from16 v2, p6
+    iput-object v2, v10, Ld5;->r0:Ljava/util/Map;
     iput-object p1, v10, Ld5;->i0:Las;
 
     .line 71
