@@ -632,7 +632,7 @@
 .end method
 
 .method public final c(Las;Ljava/lang/String;Ljava/lang/String;Lmz;ZLjava/util/Map;Lsp1;)Ljava/lang/Object;
-    .locals 14
+    .locals 15
 
     .line 1
     move-object/from16 v0, p7
@@ -789,7 +789,8 @@
     iput-object v2, v10, Ld5;->q0:Lmz;
     move-object/from16 v2, p6
     iput-object v2, v10, Ld5;->r0:Ljava/util/Map;
-    iput-object p1, v10, Ld5;->i0:Las;
+    move-object/from16 v2, p1
+    iput-object v2, v10, Ld5;->i0:Las;
 
     .line 71
     move/from16 v7, p5
@@ -808,7 +809,7 @@
     move-object v2, p0
 
     .line 80
-    move-object v3, p1
+    move-object/from16 v3, p1
 
     .line 81
     move-object/from16 v4, p2
@@ -838,7 +839,7 @@
 
     .line 96
     :cond_4
-    move-object v2, p1
+    move-object/from16 v2, p1
 
     .line 97
     move/from16 v1, p5
@@ -855,7 +856,7 @@
 
     .line 102
     :goto_3
-    move-object v2, p1
+    move-object/from16 v2, p1
 
     .line 103
     move/from16 v1, p5
@@ -898,21 +899,22 @@
     if-eqz v3, :cond_refresh_legacy
 
     iput-object v2, v10, Ld5;->i0:Las;
-    move-object v12, v10
-    iget-object v4, v12, Ld5;->m0:Ln5;
-    iget-object v5, v12, Ld5;->i0:Las;
-    iget-object v6, v12, Ld5;->o0:Ljava/lang/String;
-    iget-object v7, v12, Ld5;->p0:Ljava/lang/String;
-    iget-object v8, v12, Ld5;->q0:Lmz;
-    move v9, v1
-    iget-object v10, v12, Ld5;->r0:Ljava/util/Map;
-    iget-object v11, v12, Ld5;->s0:Ljava/lang/String;
+    move-object v5, v10
+    iget-object v6, v5, Ld5;->m0:Ln5;
+    iget-object v7, v5, Ld5;->i0:Las;
+    iget-object v8, v5, Ld5;->o0:Ljava/lang/String;
+    iget-object v9, v5, Ld5;->p0:Ljava/lang/String;
+    iget-object v10, v5, Ld5;->q0:Lmz;
+    move v11, v1
+    iget-object v12, v5, Ld5;->r0:Ljava/util/Map;
+    iget-object v13, v5, Ld5;->s0:Ljava/lang/String;
     const/4 v3, 0x0
-    iput-boolean v3, v12, Ld5;->k0:Z
+    iput-boolean v3, v5, Ld5;->k0:Z
     const/4 v3, 0x3
-    iput v3, v12, Ld5;->n0:I
+    iput v3, v5, Ld5;->n0:I
+    move-object v14, v5
     :try_start_retry_call
-    invoke-virtual/range {v4 .. v12}, Ln5;->k(Las;Ljava/lang/String;Ljava/lang/String;Lmz;ZLjava/util/Map;Ljava/lang/String;Lsp1;)Ljava/lang/Object;
+    invoke-virtual/range {v6 .. v14}, Ln5;->k(Las;Ljava/lang/String;Ljava/lang/String;Lmz;ZLjava/util/Map;Ljava/lang/String;Lsp1;)Ljava/lang/Object;
     move-result-object v0
     :try_end_retry_call
     if-ne v0, v13, :cond_retry_done
@@ -928,7 +930,7 @@
     iget v1, v0, Lz5;->Y:I
     const/16 v2, 0x191
     if-ne v1, v2, :cond_throw_retry_call
-    iget-object v1, v12, Ld5;->i0:Las;
+    iget-object v1, v5, Ld5;->i0:Las;
     iget-object v1, v1, Las;->a:Landroid/content/Context;
     invoke-static {v1}, Lcom/neiro/music/auth/NeiroSession;->clear(Landroid/content/Context;)V
     :cond_throw_retry_call
