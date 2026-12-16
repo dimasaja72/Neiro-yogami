@@ -2,7 +2,7 @@
 
 ## Hasil build terbaru
 
-Run GitHub Actions [49019579355](https://github.com/dimasaja72/Neiro-yogami/actions/runs/49019579355) adalah build baseline historis sebelum perubahan autentikasi. Workflow baru sekarang juga mengompilasi helper login ke DEX kedua, memasukkannya ke APK, memvalidasi aset loading, lalu menandatangani artifact. Run baru perlu diverifikasi setelah commit.
+Run GitHub Actions [49680398495](https://github.com/dimasaja72/Neiro-yogami/actions/runs/49680398495) berhasil pada branch `fix/single-google-login`, commit `f56d39e2c0a4aa97d39c9a541150e3bf1d2a9801`. Run ini mengompilasi helper Google Sign-In, merakit resource dan bytecode Smali, memvalidasi, menandatangani, lalu mengunggah APK artifact.
 
 Workflow menandatangani APK menggunakan keystore sementara per-run. Ini menghasilkan APK yang dapat dipasang, tetapi bukan signing identity persisten: APK berikutnya tidak dapat memperbarui versi yang dipasang dan sertifikat lama mungkin mengharuskan uninstall. Gunakan keystore rilis tetap yang disimpan aman sebagai GitHub Actions secret sebelum distribusi/update jangka panjang.
 
@@ -20,7 +20,7 @@ Video loading `android/recovered/res/raw/neiro_home_loading.mp4` berdurasi tepat
 
 Backend dipasang dengan Node.js `24.12.0`; `npm ci` dan `npm run check` lulus. Uji HTTP lokal dengan bearer token dan cookie sintetis memastikan Pino meredaksi kedua nilai log sebagai `[REDACTED]`. Ini bukan uji deployment produksi.
 
-Build Android yang baru perlu lulus GitHub Actions sebelum dapat disebut terbangun. Belum ada uji install atau runtime Android. Google Sign-In/Firebase Auth, PostgreSQL produksi, backend HTTPS, dan fitur musik belum diuji di perangkat. Tidak ada klaim bahwa autentikasi bekerja end-to-end sebelum uji perangkat dengan provider Google aktif.
+Build Android branch terbaru lulus GitHub Actions dan menghasilkan artifact APK. Belum ada uji instalasi atau runtime pada perangkat Android. Google Sign-In/Firebase Auth, sesi offline, logout, dan tampilan profil Akun masih perlu diuji pada perangkat dengan provider Google aktif.
 
 ## Perubahan backend yang sudah dibuat
 
@@ -32,13 +32,13 @@ Backend belum online. Route `/v1/temu` dan `/v1/rooms` hanya memiliki middleware
 
 ## Fitur Android yang belum selesai
 
-Perubahan yang dibuat: video 9 detik tetap utuh; splash kini mengecek sesi Firebase NEIRO dan meneruskan ke home bila sesi ada, selain itu membuka login; `FirebaseLoginActivity` meminta pilihan akun Google dan menukar access token ke Firebase Authentication REST API. MainActivity dan bytecode pemutar musik tidak diubah. Logo N sudah menjadi bagian animasi 9 detik dan resource branding yang tersedia di repo; alur splash tidak menggantinya.
+Perilaku terbaru: video splash 9 detik tetap utuh lalu langsung membuka `MainActivity`. Login Google native dipanggil dari tombol “Masuk dengan Google” pada layar “Dengar sepuasnya.”. Login YouTube Music dan pemutar musik tidak diubah.
 
-APK sumber tidak memuat Firebase Auth/Google Sign-In SDK Android maupun project Gradle. Helper Java baru menggunakan Android AccountManager chooser dan Identity Toolkit REST API, lalu dikompilasi sebagai DEX kedua. Hal ini sudah ditambahkan ke workflow, tetapi belum diuji di perangkat. Google provider harus aktif di Firebase Authentication; bila Firebase menolak provider/API key, error ditampilkan pada layar masuk.
+APK sumber tidak memuat project Android Studio asli. Helper Java Google Sign-In dikompilasi menjadi DEX kedua oleh workflow CI. Google provider harus aktif di Firebase Authentication; uji interaksi nyata dan konfigurasi OAuth pada perangkat belum dilakukan.
 
 ## Persyaratan sebelum aplikasi dapat disebut selesai
 
-- Verifikasi build dan uji pemasangan/alur Google login (pilih akun, batal, offline, provider dinonaktifkan, sesi yang tersimpan) pada perangkat Android.
+- Uji pemasangan/alur Google login (pilih akun, batal, offline, provider dinonaktifkan, sesi yang tersimpan) pada perangkat Android.
 - Aktifkan dan konfigurasi Google provider serta OAuth Android di Firebase untuk package `com.neiro.music` dan signing key distribusi.
 - Lengkapi handler Titik Temu/Dengar Bersama dan deploy backend dengan PostgreSQL, Firebase Admin credentials sebagai environment secrets, serta HTTPS.
 - Uji install, alur login, pembatalan, error, sesi, offline, loading, musik, dan poster pada perangkat Android.
@@ -58,9 +58,9 @@ APK sumber tidak memuat Firebase Auth/Google Sign-In SDK Android maupun project 
 - Login Google kini menukar Firebase ID token ke `/v1/auth/firebase/session` dan menyimpan token sesi akun NEIRO secara terenkripsi dengan Android Keystore. Helper API masih memerlukan backend HTTPS yang benar-benar dideploy; handler produk untuk `/v1/rooms` maupun `/v1/temu` belum tersedia dan playlist cloud belum diimplementasikan. Karena repo tidak memuat source aplikasi Android asli (kebanyakan berupa APK decompiled/Smali), pemakaian penuh fitur tersebut tetap memerlukan uji perangkat dan integrasi client lanjutan.
 
 
-## Perbaikan login Firebase
+## Riwayat perbaikan login Firebase sebelum 2026-12-16
 
-- Splash sekarang selalu meneruskan ke `FirebaseLoginActivity`, bukan menganggap refresh token tersimpan otomatis valid. Activity memperbarui sesi melalui Firebase Secure Token API sebelum membuka home; refresh token tidak valid dibuang dan pengguna diminta login ulang. Pemilih akun Google meminta pemilihan akun sehingga akun lama dapat diganti.
+- Pada revisi sebelumnya, splash meneruskan ke `FirebaseLoginActivity` dan memperbarui sesi melalui Firebase Secure Token API. Revisi ini digantikan oleh alur splash langsung ke `MainActivity` yang dicatat di bagian terbaru di bawah.
 - Build source berubah; uji login nyata tetap memerlukan pemasangan di perangkat Android dengan Google Play Services dan provider Google Firebase aktif.
 
 
@@ -71,3 +71,16 @@ APK sumber tidak memuat Firebase Auth/Google Sign-In SDK Android maupun project 
 - Workflow membangun helper OAuth bersama dependensi resmi Google Auth SDK melalui Gradle. Build lokal tidak tersedia di sandbox karena Android SDK tidak terpasang; hasil release perlu diverifikasi dari workflow GitHub dan dipasang pada perangkat Android.
 - Backend produksi sudah merespons `/healthz` dan `/readyz` dengan status sehat; database ready dan tidak disentuh.
 - Login real-device tetap bergantung pada provider Google Firebase yang aktif dan SHA-1 signing key rilis yang telah didaftarkan pada OAuth Android.
+
+
+## Perbaikan login tunggal Google — 2026-12-16
+
+Perubahan terbaru berada pada branch `fix/single-google-login`. Commit `2c9af35` berisi alur login dan sesi. Commit `f56d39e` memperbaiki register Smali tinggi yang ditemukan saat build pertama. Workflow kedua lulus dan mengunggah APK artifact. Commit dokumentasi status ini tidak mengubah APK.
+
+Login awal setelah splash dihilangkan. Tombol Google pada layar “Dengar sepuasnya.” membuka Google Sign-In native dan menukar ID token dengan sesi Firebase/NEIRO. Jalur browser `PendingLogin`/`auvalys://auth/done` masih tersisa sebagai kode lama, tetapi handler tombol tersebut tidak lagi memanggilnya. Backend `/v1/auth/handoff` tidak diubah karena alur login aktif memakai `/v1/auth/firebase/session`.
+
+UI Akun memakai model `AccountState` lama. Profil sesi NEIRO dipetakan `id → userId`, `displayName → name`, `email → email`, dan `avatarUrl → picture`, lalu diselaraskan ke JSON akun lama dan state flow. Predicate Akun juga mengenali ID sesi NEIRO yang aktif. Logout menghapus sesi API NEIRO, refresh token Firebase, file akun, dan state lama; permintaan `/v1/auth/logout` berjalan di latar belakang bila token API tersedia.
+
+Pemeriksaan video menunjukkan konten aplikasi menjadi hitam mulai sekitar detik 89 dan tetap hitam sampai akhir. Status/navigation bar dan kontrol perekam tetap terlihat, jadi ini bukan artefak hitam pada seluruh rekaman. Penyebab pastinya belum terkonfirmasi: timeout layar Android setelah idle adalah dugaan, tetapi activity kosong belum dapat dibedakan tanpa perangkat dan logcat. Tidak ada logcat untuk memverifikasi spinner “Menunggu Google…”.
+
+Route `/v1/backup` dan `DELETE /v1/users/me` tidak ditemukan sebagai handler di backend dan tidak diubah dalam pekerjaan login ini. Keduanya tetap pekerjaan terpisah. Build CI belum menguji instalasi atau runtime perangkat.
