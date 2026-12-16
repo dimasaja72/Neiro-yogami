@@ -261,30 +261,9 @@
     if-eqz v3, :cond_a
 
     iget-object p1, p0, Li29;->Z:Landroid/content/Context;
-
-    const-string v0, "neiro_firebase_auth"
-
-    const/4 v1, 0x0
-
-    invoke-virtual {p1, v0, v1}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
-
-    move-result-object v0
-
-    const-string v1, "refresh_token"
-
-    const/4 v2, 0x0
-
-    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v0
-
-    if-eqz v0, :cond_room_login_required
-
-    invoke-virtual {v0}, Ljava/lang/String;->isEmpty()Z
-
+    invoke-static {p1}, Lcom/neiro/music/auth/NeiroSession;->isSignedIn(Landroid/content/Context;)Z
     move-result v0
-
-    if-nez v0, :cond_room_login_required
+    if-eqz v0, :cond_room_login_required
 
     goto :cond_room_action
 

@@ -50,23 +50,22 @@ public final class FirebaseLoginActivity extends Activity {
     private ProgressBar progress;
     private TextView status;
     private boolean finishing;
+    private final Runnable busyTimeout = () -> setBusy(false, "Login terlalu lama. Periksa koneksi lalu coba lagi.");
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        NeiroSession.initialize(this);
         getWindow().setStatusBarColor(Color.rgb(8, 9, 12));
         getWindow().setNavigationBarColor(Color.rgb(8, 9, 12));
         buildScreen();
-
-        if (getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(GUEST_MODE, false)) {
-            main.post(this::openHome);
-            return;
-        }
 
         String refreshToken = NeiroSession.loadSecret(this, REFRESH_TOKEN);
         if (refreshToken != null && !refreshToken.isEmpty()) {
             setBusy(true, "Memeriksa sesi akun NEIRO…");
             refreshFirebaseSession(refreshToken);
+            return;
         }
+        if (getIntent().getBooleanExtra("auto_sign_in", false)) main.post(this::startGoogleSignIn);
     }
 
     private void buildScreen() {
@@ -171,6 +170,8 @@ public final class FirebaseLoginActivity extends Activity {
                 .putBoolean(GUEST_MODE, true)
                 .apply();
         NeiroSession.clear(this);
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(GUEST_ID, guestId)
+                .putBoolean(GUEST_MODE, true).apply();
         openHome();
     }
 
@@ -328,7 +329,7 @@ public final class FirebaseLoginActivity extends Activity {
             JSONObject account = json.optJSONObject("account");
             if (token.isEmpty() || account == null) throw new IllegalStateException("Server akun NEIRO tidak mengembalikan sesi lengkap.");
             NeiroSession.save(this, token, expiresAt, account.toString());
-            main.post(showChoice ? this::showMusicChoice : this::openHome);
+                main.post(this::openHome);
         } finally {
             if (connection != null) connection.disconnect();
         }
@@ -363,6 +364,8 @@ public final class FirebaseLoginActivity extends Activity {
 
     private void setBusy(boolean busy, String message) {
         if (finishing || signIn == null || status == null) return;
+        main.removeCallbacks(busyTimeout);
+        if (busy) main.postDelayed(busyTimeout, 60000L);
         signIn.setEnabled(!busy);
         progress.setVisibility(busy ? View.VISIBLE : View.GONE);
         status.setText(message);
@@ -429,6 +432,7 @@ public final class FirebaseLoginActivity extends Activity {
     private int dp(float value) { return (int) (value * getResources().getDisplayMetrics().density + 0.5f); }
 
     @Override protected void onDestroy() {
+        main.removeCallbacks(busyTimeout);
         worker.shutdownNow();
         super.onDestroy();
     }

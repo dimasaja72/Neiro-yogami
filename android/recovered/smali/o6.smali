@@ -617,13 +617,16 @@
     if-eqz v2, :cond_e
 
     .line 342
-    sget-object p0, Ly60;->a:Ly60;
-
-    .line 344
-    sget-object p0, Lo60;->Z:Lo60;
-
-    .line 346
-    invoke-static {v2, v5, p0}, Ly60;->f(Landroid/app/Activity;Lu60;Lo60;)V
+    new-instance v0, Landroid/content/Intent;
+    const-class v1, Lcom/neiro/music/auth/FirebaseLoginActivity;
+    invoke-direct {v0, v2, v1}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+    const-string v1, "auto_sign_in"
+    const/4 v3, 0x1
+    invoke-virtual {v0, v1, v3}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
+    const-string v1, "login_reason"
+    const-string v3, "Login Google native dibutuhkan untuk Dengar Bersama."
+    invoke-virtual {v0, v1, v3}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+    invoke-virtual {v2, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
 
     .line 349
     :cond_e

@@ -163,6 +163,14 @@
 
     .line 13
     :cond_0
+    iget-object v1, v0, Lu8;->a:Ljava/lang/String;
+    invoke-static {v1}, Lcom/neiro/music/auth/NeiroSession;->isCurrentAccount(Ljava/lang/String;)Z
+    move-result v1
+    if-eqz v1, :cond_legacy_account_check
+    const/4 v0, 0x1
+    return v0
+
+    :cond_legacy_account_check
     sget-object v1, Lzr8;->d:Li39;
 
     .line 15

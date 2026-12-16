@@ -16,6 +16,16 @@
 
 .field public n0:I
 
+.field public o0:Ljava/lang/String;
+
+.field public p0:Ljava/lang/String;
+
+.field public q0:Lmz;
+
+.field public r0:Ljava/util/Map;
+
+.field public s0:Ljava/lang/String;
+
 
 # direct methods
 .method public constructor <init>(Ln5;Lsp1;)V

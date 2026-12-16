@@ -16365,6 +16365,13 @@
     .line 20
     if-eqz v0, :cond_1
 
+    iget-object v2, v0, Lu8;->a:Ljava/lang/String;
+    invoke-static {v2}, Lcom/neiro/music/auth/NeiroSession;->isCurrentAccount(Ljava/lang/String;)Z
+    move-result v2
+    if-eqz v2, :cond_legacy_account
+    return-object v0
+
+    :cond_legacy_account
     .line 22
     invoke-interface {p0}, Lf39;->getValue()Ljava/lang/Object;
 
