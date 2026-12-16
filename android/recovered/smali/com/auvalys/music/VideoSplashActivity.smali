@@ -38,9 +38,11 @@
 
     iput-boolean v0, p0, Lcom/auvalys/music/VideoSplashActivity;->d:Z
 
+    invoke-static {p0}, Lcom/neiro/music/auth/NeiroSession;->initialize(Landroid/content/Context;)V
+
     new-instance v1, Landroid/content/Intent;
 
-    const-class v2, Lcom/neiro/music/auth/FirebaseLoginActivity;
+    const-class v2, Lcom/auvalys/music/MainActivity;
 
     invoke-direct {v1, p0, v2}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
 

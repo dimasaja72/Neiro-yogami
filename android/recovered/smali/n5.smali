@@ -712,6 +712,9 @@
     .line 42
     if-eq v1, v11, :cond_1
 
+    const/4 v4, 0x3
+    if-eq v1, v4, :cond_retry_result
+
     .line 44
     const-string v0, "call to \'resume\' before \'invoke\' with coroutine"
 
@@ -720,6 +723,24 @@
 
     .line 49
     return-object v12
+
+    :cond_retry_result
+    :try_start_retry_resume
+    invoke-static {v0}, Ldi2;->d0(Ljava/lang/Object;)V
+    :try_end_retry_resume
+    return-object v0
+    .catch Lz5; {:try_start_retry_resume .. :try_end_retry_resume} :catch_retry_resume
+
+    :catch_retry_resume
+    move-exception v0
+    iget v1, v0, Lz5;->Y:I
+    const/16 v2, 0x191
+    if-ne v1, v2, :cond_throw_retry_resume
+    iget-object v1, v10, Ld5;->i0:Las;
+    iget-object v1, v1, Las;->a:Landroid/content/Context;
+    invoke-static {v1}, Lcom/neiro/music/auth/NeiroSession;->clear(Landroid/content/Context;)V
+    :cond_throw_retry_resume
+    throw v0
 
     .line 50
     :cond_1
@@ -760,6 +781,10 @@
 
     .line 69
     :try_start_1
+    iput-object p2, v10, Ld5;->o0:Ljava/lang/String;
+    iput-object p3, v10, Ld5;->p0:Ljava/lang/String;
+    iput-object p4, v10, Ld5;->q0:Lmz;
+    iput-object p6, v10, Ld5;->r0:Ljava/util/Map;
     iput-object p1, v10, Ld5;->i0:Las;
 
     .line 71
@@ -773,6 +798,7 @@
 
     .line 77
     const-string v9, "application/json"
+    iput-object v9, v10, Ld5;->s0:Ljava/lang/String;
 
     .line 79
     move-object v2, p0
@@ -862,6 +888,49 @@
     .line 120
     if-ne v3, v4, :cond_6
 
+    iget-object v3, v2, Las;->a:Landroid/content/Context;
+    invoke-static {v3}, Lcom/neiro/music/auth/NeiroSession;->refreshApiSession(Landroid/content/Context;)Z
+    move-result v3
+    if-eqz v3, :cond_refresh_legacy
+
+    iput-object v2, v10, Ld5;->i0:Las;
+    move-object v12, v10
+    iget-object v4, v12, Ld5;->m0:Ln5;
+    iget-object v5, v12, Ld5;->i0:Las;
+    iget-object v6, v12, Ld5;->o0:Ljava/lang/String;
+    iget-object v7, v12, Ld5;->p0:Ljava/lang/String;
+    iget-object v8, v12, Ld5;->q0:Lmz;
+    move v9, v1
+    iget-object v10, v12, Ld5;->r0:Ljava/util/Map;
+    iget-object v11, v12, Ld5;->s0:Ljava/lang/String;
+    const/4 v3, 0x0
+    iput-boolean v3, v12, Ld5;->k0:Z
+    const/4 v3, 0x3
+    iput v3, v12, Ld5;->n0:I
+    :try_start_retry_call
+    invoke-virtual/range {v4 .. v12}, Ln5;->k(Las;Ljava/lang/String;Ljava/lang/String;Lmz;ZLjava/util/Map;Ljava/lang/String;Lsp1;)Ljava/lang/Object;
+    move-result-object v0
+    :try_end_retry_call
+    if-ne v0, v13, :cond_retry_done
+    return-object v13
+    .catch Lz5; {:try_start_retry_call .. :try_end_retry_call} :catch_retry_call
+
+    :cond_retry_done
+    check-cast v0, Lb5;
+    return-object v0
+
+    :catch_retry_call
+    move-exception v0
+    iget v1, v0, Lz5;->Y:I
+    const/16 v2, 0x191
+    if-ne v1, v2, :cond_throw_retry_call
+    iget-object v1, v12, Ld5;->i0:Las;
+    iget-object v1, v1, Las;->a:Landroid/content/Context;
+    invoke-static {v1}, Lcom/neiro/music/auth/NeiroSession;->clear(Landroid/content/Context;)V
+    :cond_throw_retry_call
+    throw v0
+
+    :cond_refresh_legacy
     .line 122
     sget-object v3, Lzr8;->a:Lzr8;
 
@@ -903,6 +972,12 @@
 
     .line 143
     :cond_6
+    iget v3, v0, Lz5;->Y:I
+    const/16 v4, 0x191
+    if-ne v3, v4, :cond_throw_final_error
+    iget-object v3, v2, Las;->a:Landroid/content/Context;
+    invoke-static {v3}, Lcom/neiro/music/auth/NeiroSession;->clear(Landroid/content/Context;)V
+    :cond_throw_final_error
     throw v0
 .end method
 
@@ -3004,6 +3079,11 @@
     .line 47
     :cond_2
     invoke-static {p2}, Ldi2;->d0(Ljava/lang/Object;)V
+
+    iget-object v0, p1, Las;->a:Landroid/content/Context;
+    invoke-static {v0}, Lcom/neiro/music/auth/NeiroSession;->logout(Landroid/content/Context;)V
+    sget-object p0, Lk3a;->a:Lk3a;
+    return-object p0
 
     .line 50
     const-string p2, "{}"

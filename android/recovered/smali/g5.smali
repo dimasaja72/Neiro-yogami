@@ -2835,6 +2835,12 @@
     move-result v2
     if-nez v2, :goto_18
 
+    invoke-static {v0}, Lcom/neiro/music/auth/NeiroSession;->isSignedIn(Landroid/content/Context;)Z
+    move-result v2
+    if-eqz v2, :cond_neiro_login
+    goto :goto_18
+
+    :cond_neiro_login
     new-instance v1, Landroid/content/Intent;
     const-class v2, Lcom/neiro/music/auth/FirebaseLoginActivity;
     invoke-direct {v1, v0, v2}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
