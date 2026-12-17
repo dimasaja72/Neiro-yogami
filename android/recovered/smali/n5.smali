@@ -917,8 +917,9 @@
     invoke-virtual/range {v6 .. v14}, Ln5;->k(Las;Ljava/lang/String;Ljava/lang/String;Lmz;ZLjava/util/Map;Ljava/lang/String;Lsp1;)Ljava/lang/Object;
     move-result-object v0
     :try_end_retry_call
-    if-ne v0, v13, :cond_retry_done
-    return-object v13
+    sget-object v1, Lqr1;->X:Lqr1;
+    if-ne v0, v1, :cond_retry_done
+    return-object v1
     .catch Lz5; {:try_start_retry_call .. :try_end_retry_call} :catch_retry_call
 
     :cond_retry_done
@@ -944,8 +945,6 @@
     iget-object v2, v2, Las;->a:Landroid/content/Context;
 
     .line 126
-    iput-object v12, v10, Ld5;->i0:Las;
-
     .line 128
     iput-object v0, v10, Ld5;->j0:Lz5;
 
@@ -981,7 +980,9 @@
     iget v3, v0, Lz5;->Y:I
     const/16 v4, 0x191
     if-ne v3, v4, :cond_throw_final_error
-    iget-object v3, v2, Las;->a:Landroid/content/Context;
+    iget-object v3, v10, Ld5;->i0:Las;
+    if-eqz v3, :cond_throw_final_error
+    iget-object v3, v3, Las;->a:Landroid/content/Context;
     invoke-static {v3}, Lcom/neiro/music/auth/NeiroSession;->clear(Landroid/content/Context;)V
     :cond_throw_final_error
     throw v0

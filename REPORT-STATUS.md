@@ -71,3 +71,9 @@ APK sumber tidak memuat Firebase Auth/Google Sign-In SDK Android maupun project 
 - Workflow membangun helper OAuth bersama dependensi resmi Google Auth SDK melalui Gradle. Build lokal tidak tersedia di sandbox karena Android SDK tidak terpasang; hasil release perlu diverifikasi dari workflow GitHub dan dipasang pada perangkat Android.
 - Backend produksi sudah merespons `/healthz` dan `/readyz` dengan status sehat; database ready dan tidak disentuh.
 - Login real-device tetap bergantung pada provider Google Firebase yang aktif dan SHA-1 signing key rilis yang telah didaftarkan pada OAuth Android.
+
+
+## Perbaikan verifier coroutine 2026-12-17
+
+- Method `c` pada `android/recovered/smali/n5.smali` kini mengambil `Context` dari field `Ld5;->i0:Las;` pada jalur error final, menghindari pembacaan register resume yang dapat bertipe `Integer`; assignment legacy yang menimpa field tersebut dihapus, dan sentinel retry dibandingkan dengan `Lqr1;->X`.
+- Verifikasi Apktool lokal dan workflow GitHub Actions dijalankan setelah commit; hasil final dicatat setelah run selesai.
