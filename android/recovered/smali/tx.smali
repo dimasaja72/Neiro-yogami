@@ -2117,16 +2117,20 @@
 
     .line 1312
     :cond_1b
-    sget-object v1, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
+    # NEIRO patch: buka login Google akun Neiro (FirebaseLoginActivity), bukan login lama
+    new-instance v1, Landroid/content/Intent;
 
-    .line 1314
-    invoke-interface {v13, v1}, Lh66;->setValue(Ljava/lang/Object;)V
+    const-class v2, Lcom/neiro/music/auth/FirebaseLoginActivity;
 
-    .line 1317
-    sget-object v1, Ly60;->a:Ly60;
+    invoke-direct {v1, v11, v2}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
 
-    .line 1319
-    invoke-static {v11, v0, v15}, Ly60;->f(Landroid/app/Activity;Lu60;Lo60;)V
+    const-string v2, "auto_sign_in"
+
+    const/4 v3, 0x1
+
+    invoke-virtual {v1, v2, v3}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
+
+    invoke-virtual {v11, v1}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
 
     .line 1322
     :goto_b
