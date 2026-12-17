@@ -77,3 +77,9 @@ APK sumber tidak memuat Firebase Auth/Google Sign-In SDK Android maupun project 
 
 - Method `c` pada `android/recovered/smali/n5.smali` kini mengambil `Context` dari field `Ld5;->i0:Las;` pada jalur error final, menghindari pembacaan register resume yang dapat bertipe `Integer`; assignment legacy yang menimpa field tersebut dihapus, dan sentinel retry dibandingkan dengan `Lqr1;->X`.
 - Verifikasi Apktool lokal dan workflow GitHub Actions dijalankan setelah commit; hasil final dicatat setelah run selesai.
+
+## Hasil verifikasi verifier coroutine 2026-12-17
+
+- Verifikasi CI sukses pada [run 49939557627](https://github.com/dimasaja72/Neiro-yogami/actions/runs/49939557627), termasuk smaling Apktool 2.12.1, build resource, signing, dan validasi APK.
+- Artifact APK: [NEIRO-MUSIC-APK-1241cbfc85843a094d2deb5336b8b7b0dc78d1ef](https://api.github.com/repos/dimasaja72/Neiro-yogami/actions/artifacts/17063443791/zip).
+- Build lokal di sandbox tetap gagal pada `aapt2` dengan abort internal `malloc.c` (exit 134) setelah tahap smaling; hasil CI menjadi verifikasi build yang berhasil.
