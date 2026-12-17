@@ -113,7 +113,6 @@ public final class FirebaseLoginActivity extends Activity {
         signIn.setAllCaps(false);
         signIn.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         Drawable googleIcon = getDrawable(0x7f070010).mutate();
-        googleIcon.setTint(Color.WHITE);
         signIn.setCompoundDrawablesRelativeWithIntrinsicBounds(googleIcon, null, null, null);
         signIn.setCompoundDrawablePadding(dp(12));
         GradientDrawable buttonBg = new GradientDrawable();
