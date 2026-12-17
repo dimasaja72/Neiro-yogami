@@ -17,6 +17,21 @@ app.use(pinoHttp({
   }
 }));
 
+const errorKind = (error) => {
+  if (error?.code?.startsWith('auth/')) return error.code;
+  if (typeof error?.code === 'string' && error.code.startsWith('ER_')) return error.code;
+  if (error?.name === 'FirebaseAuthError') return error.name;
+  return error?.name || 'Error';
+};
+
+const logAuthEvent = (req, event, details = {}) => {
+  req.log?.info({
+    event,
+    authHeader: Boolean(req.get('authorization')),
+    ...details
+  }, 'authentication event');
+};
+
 const trustProxyHops = process.env.TRUST_PROXY_HOPS;
 if (trustProxyHops !== undefined && trustProxyHops !== '') {
   const hops = Number(trustProxyHops);
@@ -39,14 +54,24 @@ const bearer = (req) => req.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1]
 async function requireAuth(req, res, next) {
   try {
     const token = bearer(req);
-    if (!token) return res.status(401).json({ error: { code: 'unauthenticated', message: 'Bearer token required' } });
+    if (!token) {
+      logAuthEvent(req, 'resource_auth_missing', { statusCode: 401 });
+      return res.status(401).json({ error: { code: 'unauthenticated', message: 'Bearer token required' } });
+    }
     // Accept only server-issued opaque sessions for API resources. Firebase ID tokens are exchanged once at /session.
     const account = await accountFromSession(token);
-    if (!account) return res.status(401).json({ error: { code: 'invalid_session', message: 'Session is invalid or expired' } });
+    if (!account) {
+      logAuthEvent(req, 'resource_auth_invalid', { statusCode: 401 });
+      return res.status(401).json({ error: { code: 'invalid_session', message: 'Session is invalid or expired' } });
+    }
     req.account = account;
     req.auth = { accountId: account.id, firebaseUid: account.firebase_uid };
+    logAuthEvent(req, 'resource_auth_accepted', { statusCode: 200 });
     return next();
-  } catch (error) { return next(error); }
+  } catch (error) {
+    logAuthEvent(req, 'resource_auth_error', { errorKind: errorKind(error), statusCode: 500 });
+    return next(error);
+  }
 }
 
 app.get('/healthz', (_req, res) => res.json({ ok: true }));
@@ -62,12 +87,19 @@ app.get('/readyz', async (_req, res) => {
 app.post('/v1/auth/firebase/session', authLimiter, async (req, res, next) => {
   try {
     const token = bearer(req);
-    if (!token) return res.status(401).json({ error: { code: 'missing_firebase_token', message: 'Send Firebase ID token as Authorization: Bearer <token>' } });
+    if (!token) {
+      logAuthEvent(req, 'firebase_session_missing', { statusCode: 401 });
+      return res.status(401).json({ error: { code: 'missing_firebase_token', message: 'Send Firebase ID token as Authorization: Bearer <token>' } });
+    }
     const decoded = await verifyFirebaseIdToken(token);
     const account = await upsertFirebaseAccount(decoded);
     const session = await createSession(account.id);
+    logAuthEvent(req, 'firebase_session_accepted', { statusCode: 200 });
     return res.status(200).json({ account: publicAccount(account), session });
-  } catch (error) { return next(error); }
+  } catch (error) {
+    logAuthEvent(req, 'firebase_session_error', { errorKind: errorKind(error), statusCode: error.statusCode ?? (error.code?.startsWith('auth/') ? 401 : 500) });
+    return next(error);
+  }
 });
 
 app.post('/v1/auth/firebase/handoff-code', authLimiter, async (req, res, next) => {
@@ -178,9 +210,9 @@ app.post('/v1/rooms/:roomId/suggestions/:suggestionId/decision', async (req, res
   } catch (error) { return next(error); }
 });
 
-app.use((error, _req, res, _next) => {
+app.use((error, req, res, _next) => {
   const status = error.statusCode ?? (error.code?.startsWith('auth/') ? 401 : 500);
-  if (status >= 500) console.error(error);
+  if (status >= 500) req.log?.error({ errorKind: errorKind(error), statusCode: status }, 'request failed');
   const isHandoff = error.code === 'invalid_handoff';
   const safeCode = isHandoff ? 'invalid_handoff' : status === 401 ? 'invalid_firebase_token' : status < 500 ? (error.code ?? 'request_invalid') : 'internal_error';
   const safeMessage = isHandoff || status < 500 ? error.message : status === 401 ? 'Firebase ID token is invalid, expired, revoked, or from another project' : 'Internal server error';
