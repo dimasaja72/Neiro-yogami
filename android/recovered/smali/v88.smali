@@ -86,7 +86,8 @@
 
     .line 18
     :cond_0
-    const/4 p0, 0x0
+    # NEIRO patch: fallback user agent bila config terenkripsi tidak terbaca
+    const-string p0, "NeiroMusic/5.0.2"
 
     .line 19
     return-object p0
@@ -666,50 +667,12 @@
 .end method
 
 .method public final e()Ljava/lang/String;
-    .locals 3
+    .locals 1
 
-    .line 1
-    const-string v0, "server.base"
+    # NEIRO patch: server.base selalu backend NEIRO (tidak bergantung config terenkripsi)
+    const-string v0, "https://api.yogami.my.id"
 
-    .line 3
-    invoke-virtual {p0, v0}, Lv88;->b(Ljava/lang/String;)Ljava/lang/String;
-
-    .line 6
-    move-result-object p0
-
-    .line 7
-    if-eqz p0, :cond_0
-
-    .line 9
-    const/4 v0, 0x1
-
-    .line 10
-    new-array v0, v0, [C
-
-    .line 12
-    const/16 v1, 0x2f
-
-    .line 14
-    const/4 v2, 0x0
-
-    .line 15
-    aput-char v1, v0, v2
-
-    .line 17
-    invoke-static {p0, v0}, Lva9;->x0(Ljava/lang/String;[C)Ljava/lang/String;
-
-    .line 20
-    move-result-object p0
-
-    .line 21
-    return-object p0
-
-    .line 22
-    :cond_0
-    const/4 p0, 0x0
-
-    .line 23
-    return-object p0
+    return-object v0
 .end method
 
 .method public final f()Ljava/lang/String;
